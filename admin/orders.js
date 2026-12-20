@@ -101,6 +101,12 @@ const deleteOrderButton = document.getElementById(
 
 );
 
+const deliveryChargeInput = document.getElementById("deliveryChargeInput");
+const billingSummary = document.getElementById("billingSummary");
+const billingMessage = document.getElementById("billingMessage");
+const saveBillButton = document.getElementById("saveBillBtn");
+const sendBillWhatsAppButton = document.getElementById("sendBillWhatsAppBtn");
+
 const emptyState = document.getElementById(
 
     "emptyState"
@@ -115,6 +121,8 @@ const emptyState = document.getElementById(
 let orders = [];
 
 let selectedOrderId = null;
+let selectedOrder = null;
+let savedBillReady = false;
 
 /* =====================================================
                 LOAD ORDERS
@@ -428,6 +436,53 @@ refreshButton.addEventListener(
 
 );
 /* =====================================================
+                BILLING HELPERS
+===================================================== */
+
+function formatCurrency(amount) {
+    return `₹${Number(amount || 0).toLocaleString("en-IN")}`;
+}
+
+function getProductSubtotal(order) {
+    const subtotal = Number(order.pricing?.subtotal);
+    if (Number.isFinite(subtotal)) return subtotal;
+
+    return Number(order.product?.price || order.totalAmount || 0);
+}
+
+function getDiscount(order) {
+    return Number(order.pricing?.discount ?? order.coupon?.discountAmount ?? 0);
+}
+
+function renderBillingSummary(order) {
+    const subtotal = getProductSubtotal(order);
+    const discount = getDiscount(order);
+    const delivery = order.pricing?.delivery;
+    const productTotal = Math.max(0, subtotal - discount);
+    const deliveryConfirmed = delivery !== null && delivery !== undefined &&
+        Number.isFinite(Number(delivery));
+    const finalTotal = deliveryConfirmed
+        ? productTotal + Number(delivery)
+        : null;
+
+    billingSummary.innerHTML = `
+        <div class="billing-row"><span>Product subtotal</span><strong>${formatCurrency(subtotal)}</strong></div>
+        <div class="billing-row"><span>Coupon discount</span><strong>-${formatCurrency(discount)}</strong></div>
+        <div class="billing-row"><span>Product total</span><strong>${formatCurrency(productTotal)}</strong></div>
+        <div class="billing-row"><span>Delivery charge</span><strong>${deliveryConfirmed ? formatCurrency(delivery) : "To be confirmed"}</strong></div>
+        <div class="billing-row billing-total"><span>Final payable</span><strong>${deliveryConfirmed ? formatCurrency(finalTotal) : "Awaiting delivery charge"}</strong></div>
+    `;
+
+    deliveryChargeInput.value = deliveryConfirmed ? Number(delivery) : "";
+    billingMessage.textContent = deliveryConfirmed
+        ? "Delivery charge saved. You can send the final bill on WhatsApp."
+        : "Delivery charge is pending confirmation.";
+
+    savedBillReady = deliveryConfirmed;
+    sendBillWhatsAppButton.disabled = !deliveryConfirmed;
+}
+
+/* =====================================================
                 OPEN ORDER MODAL
 ===================================================== */
 
@@ -446,8 +501,10 @@ function openOrderModal(orderId) {
     }
 
     selectedOrderId = order.id;
+    selectedOrder = order;
 
     updateStatus.value = order.orderStatus || "Pending";
+    renderBillingSummary(order);
 
     orderDetails.innerHTML = `
 
@@ -522,6 +579,14 @@ function openOrderModal(orderId) {
 
         <div class="order-detail">
 
+            <label>Order Notes</label>
+
+            <span>${order.notes || "-"}</span>
+
+        </div>
+
+        <div class="order-detail">
+
             <label>Price</label>
 
             <span>₹${Number(order.product?.price || 0).toLocaleString("en-IN")}</span>
@@ -545,6 +610,113 @@ function openOrderModal(orderId) {
     );
 
 }
+/* =====================================================
+                SAVE DELIVERY CHARGE & FINAL BILL
+===================================================== */
+
+saveBillButton.addEventListener("click", async () => {
+    if (!selectedOrderId || !selectedOrder) return;
+
+    const rawCharge = deliveryChargeInput.value.trim();
+    const deliveryCharge = Number(rawCharge);
+
+    if (rawCharge === "" || !Number.isFinite(deliveryCharge) || deliveryCharge < 0) {
+        alert("Enter a valid delivery charge (zero is allowed).");
+        return;
+    }
+
+    const subtotal = getProductSubtotal(selectedOrder);
+    const discount = getDiscount(selectedOrder);
+    const productTotal = Math.max(0, subtotal - discount);
+    const finalTotal = productTotal + deliveryCharge;
+
+    saveBillButton.disabled = true;
+    saveBillButton.textContent = "Saving...";
+
+    try {
+        await updateDoc(doc(db, "orders", selectedOrderId), {
+            "pricing.delivery": deliveryCharge,
+            "pricing.total": finalTotal,
+            deliveryChargeStatus: "Confirmed"
+        });
+
+        selectedOrder.pricing = {
+            ...(selectedOrder.pricing || {}),
+            subtotal,
+            discount,
+            delivery: deliveryCharge,
+            total: finalTotal
+        };
+        selectedOrder.deliveryChargeStatus = "Confirmed";
+
+        renderBillingSummary(selectedOrder);
+        renderOrders(orders);
+        billingMessage.textContent = "Final bill saved successfully.";
+        alert("Delivery charge and final bill saved.");
+    } catch (error) {
+        console.error("Unable to save final bill:", error);
+        alert("Could not save the final bill. Please try again.");
+    } finally {
+        saveBillButton.disabled = false;
+        saveBillButton.textContent = "Save Updated Bill";
+    }
+});
+
+
+/* =====================================================
+                SEND FINAL BILL ON WHATSAPP
+===================================================== */
+
+sendBillWhatsAppButton.addEventListener("click", () => {
+    if (!selectedOrder || !savedBillReady) {
+        alert("Save the delivery charge before sending the final bill.");
+        return;
+    }
+
+    const phone = String(
+        selectedOrder.customer?.phone || selectedOrder.phone || ""
+    ).replace(/\\D/g, "");
+
+    const whatsappPhone = phone.length === 10
+        ? `91${phone}`
+        : phone;
+
+    if (!/^91[6-9]\\d{9}$/.test(whatsappPhone)) {
+        alert("This order does not have a valid Indian mobile number.");
+        return;
+    }
+
+    const subtotal = getProductSubtotal(selectedOrder);
+    const discount = getDiscount(selectedOrder);
+    const delivery = Number(selectedOrder.pricing.delivery);
+    const finalTotal = Number(selectedOrder.pricing.total);
+    const customerName = selectedOrder.customer?.name || selectedOrder.customerName || "Customer";
+    const productName = selectedOrder.product?.name || "Your order";
+    const orderNumber = selectedOrder.orderId || selectedOrder.id;
+
+    const message = [
+        "*D's Decoart - Final Order Bill*",
+        "",
+        `Hello ${customerName},`,
+        "Thank you for placing your order with D's Decoart!",
+        "",
+        `Order ID: ${orderNumber}`,
+        `Product: ${productName}`,
+        "",
+        "*BILL SUMMARY*",
+        `Product subtotal: ${formatCurrency(subtotal)}`,
+        `Discount: -${formatCurrency(discount)}`,
+        `Delivery charges: ${formatCurrency(delivery)}`,
+        `*Final payable amount: ${formatCurrency(finalTotal)}*`,
+        "",
+        "Please let us know if you have any questions about your order.",
+        "Thank you for choosing D's Decoart. ❤️"
+    ].join("\\n");
+
+    const whatsappUrl = `https://wa.me/${whatsappPhone}?text=${encodeURIComponent(message)}`;
+    window.open(whatsappUrl, "_blank", "noopener");
+});
+
 /* =====================================================
                 UPDATE ORDER STATUS
 ===================================================== */
