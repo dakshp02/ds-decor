@@ -21,7 +21,8 @@ function renderCart() {
     </article>`).join("");
   const subtotal = cart.reduce((sum, item) => sum + Number(item.price) * Number(item.quantity), 0);
   document.querySelector("#cartSubtotal").textContent = formatPrice(subtotal).replace("&#8377;", "₹");
-  document.querySelector("#cartCheckout").href = cart.length === 1 ? `checkout.html?id=${encodeURIComponent(cart[0].productId)}` : "checkout.html?cart=1";
+  // Always use cart mode so checkout reads the saved quantity, even for one product.
+  document.querySelector("#cartCheckout").href = "checkout.html?cart=1";
   summary.hidden = false;
 }
 itemsContainer.addEventListener("click", (event) => {
