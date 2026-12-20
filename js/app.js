@@ -197,7 +197,10 @@ async function loadHomeSpecialProducts() {
     const slides = [...track.querySelectorAll(".hero-special-slide")];
     const showSlide = (index) => {
       currentIndex = (index + slides.length) % slides.length;
-      track.style.transform = `translateX(-${currentIndex * 100}%)`;
+      track.scrollTo({
+        left: currentIndex * track.clientWidth,
+        behavior: "smooth"
+      });
     };
 
     document.querySelector("#specialPrev")?.addEventListener("click", () => showSlide(currentIndex - 1));
@@ -210,6 +213,9 @@ async function loadHomeSpecialProducts() {
       showcase?.addEventListener("mouseleave", () => {
         window.clearInterval(autoplay);
         autoplay = window.setInterval(() => showSlide(currentIndex + 1), 4000);
+      });
+      track.addEventListener("scroll", () => {
+        currentIndex = Math.round(track.scrollLeft / track.clientWidth);
       });
     } else {
       document.querySelector("#specialPrev")?.setAttribute("hidden", "");
