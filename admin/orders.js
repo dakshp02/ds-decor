@@ -357,6 +357,7 @@ function filterOrders(){
         .trim()
         .toLowerCase();
 
+    const normalizedPhoneSearch = searchTerm.replace(/\s+/g, "");
     const selectedStatus = statusFilter.value;
 
     const filteredOrders = orders.filter((order) => {
@@ -381,7 +382,7 @@ function filterOrders(){
         const matchesSearch =
             orderId.includes(searchTerm) ||
             customerName.includes(searchTerm) ||
-            phone.includes(searchTerm);
+            phone.includes(normalizedPhoneSearch);
 
 
         const matchesStatus =
