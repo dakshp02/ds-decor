@@ -1,4 +1,5 @@
 const CART_KEY = "dsDecoartCart";
+let floatingCartCollapseTimer = null;
 
 export function getCart() {
   try {
@@ -31,6 +32,7 @@ export function addToCart(product, quantity = 1) {
     });
   }
   saveCart(cart);
+  revealFloatingCart();
   return cart;
 }
 
@@ -51,6 +53,16 @@ export function updateCartCount() {
     floatingCart.querySelector("[data-floating-label]").textContent = count === 1 ? "1 item" : String(count) + " items";
     floatingCart.querySelector("[data-floating-total]").textContent = "₹" + subtotal.toLocaleString("en-IN");
   }
+}
+
+function revealFloatingCart() {
+  const bar = document.querySelector("#floatingCartBar");
+  if (!bar) return;
+  bar.classList.add("is-expanded");
+  if (floatingCartCollapseTimer) window.clearTimeout(floatingCartCollapseTimer);
+  floatingCartCollapseTimer = window.setTimeout(() => {
+    if (!bar.matches(":hover")) bar.classList.remove("is-expanded");
+  }, 3200);
 }
 
 function createFloatingCart() {
