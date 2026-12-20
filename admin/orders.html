@@ -436,6 +436,61 @@
         </div>
 
         <!-- =====================================================
+                    DELIVERY CHARGE & FINAL BILL
+        ====================================================== -->
+
+        <section class="billing-section">
+
+            <h3>Delivery & Final Bill</h3>
+
+            <p class="billing-help">
+                Enter the delivery charge after checking the customer's location.
+                Save the updated bill before sending it on WhatsApp.
+            </p>
+
+            <div class="billing-summary" id="billingSummary">
+                <!-- Updated using orders.js -->
+            </div>
+
+            <label for="deliveryChargeInput">
+                Delivery Charge (₹)
+            </label>
+
+            <input
+                type="number"
+                id="deliveryChargeInput"
+                min="0"
+                step="0.01"
+                inputmode="decimal"
+                placeholder="Enter delivery charge"
+            >
+
+            <div class="billing-actions">
+
+                <button
+                    type="button"
+                    id="saveBillBtn"
+                    class="update-btn">
+                    Save Updated Bill
+                </button>
+
+                <button
+                    type="button"
+                    id="sendBillWhatsAppBtn"
+                    class="whatsapp-bill-btn"
+                    disabled>
+                    Send Final Bill on WhatsApp
+                </button>
+
+            </div>
+
+            <p class="billing-help" id="billingMessage">
+                Delivery charge is pending confirmation.
+            </p>
+
+        </section>
+
+        <!-- =====================================================
                         STATUS UPDATE
         ====================================================== -->
 
