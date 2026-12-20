@@ -1039,3 +1039,55 @@ h2 {
     height:90px;
   }
 }
+
+
+/* =====================================================
+   SHOPPING CART NAVIGATION
+===================================================== */
+.nav-cart-link {
+  align-items: center;
+  background: var(--color-pink);
+  border-radius: 999px;
+  color: #fff;
+  display: inline-flex;
+  flex-shrink: 0;
+  font-size: .9rem;
+  font-weight: 700;
+  gap: 7px;
+  margin-left: 18px;
+  padding: 10px 15px;
+  text-decoration: none;
+}
+.cart-count {
+  align-items: center;
+  background: #fff;
+  border-radius: 50%;
+  color: var(--color-pink);
+  display: inline-flex;
+  font-size: .75rem;
+  height: 22px;
+  justify-content: center;
+  min-width: 22px;
+  padding: 0 5px;
+}
+.cart-count[hidden] { display: none; }
+@media (max-width: 720px) {
+  .nav-cart-link { margin: 0 14px 0 auto; padding: 8px 12px; }
+  .navbar { flex-wrap: wrap; }
+}
+
+/* SHOPPING CART PAGE */
+.cart-page { max-width: 980px; }
+.cart-items { display: grid; gap: 16px; }
+.cart-item { align-items: center; background: var(--color-white); border: 1px solid var(--color-border); border-radius: 18px; display: flex; gap: 18px; padding: 16px; }
+.cart-item > img { border-radius: 12px; height: 110px; object-fit: cover; width: 110px; }
+.cart-item-info { flex: 1; min-width: 0; }
+.cart-item-info h2 { font-family: "Poppins", Arial, sans-serif; font-size: 1.05rem; margin: 5px 0 8px; }
+.cart-item-controls { align-items: center; display: flex; flex-wrap: wrap; gap: 9px; }
+.cart-item-controls button { background: var(--color-light); border: 1px solid var(--color-border); border-radius: 9px; cursor: pointer; font: inherit; font-weight: 700; min-height: 36px; min-width: 36px; padding: 5px 10px; }
+.cart-item-controls .cart-remove { color: #b42318; }
+.cart-summary { background: var(--color-light); border: 1px solid var(--color-border); border-radius: 18px; margin: 24px 0 0 auto; max-width: 360px; padding: 22px; }
+.cart-summary h2 { font-size: 1.2rem; }
+.cart-summary p { display: flex; justify-content: space-between; margin: 18px 0; }
+.cart-summary .btn { display: block; margin-bottom: 14px; text-align: center; }
+@media (max-width: 650px) { .cart-item { align-items: flex-start; flex-wrap: wrap; } .cart-item > img { height: 88px; width: 88px; } .cart-item-controls { width: 100%; } .cart-summary { max-width: none; } }
