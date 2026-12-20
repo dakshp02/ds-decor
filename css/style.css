@@ -871,20 +871,140 @@ h2 {
 }
 
 /* =====================================================
-   HOMEPAGE SPECIAL PRODUCTS SLIDER
+   HERO CORNER SPECIAL PRODUCTS SLIDESHOW
 ===================================================== */
-.special-showcase-section{overflow:hidden}
-.special-slider{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:14px}
-.special-slider-track{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding:8px 2px 20px;scrollbar-width:thin}
-.special-slide-card{flex:0 0 calc((100% - 40px)/3);min-width:250px;overflow:hidden;border:1px solid var(--color-border);border-radius:20px;background:var(--color-white);box-shadow:var(--shadow-card);scroll-snap-align:start}
-.special-slide-card img{width:100%;aspect-ratio:4/3;object-fit:cover}
-.special-slide-body{padding:18px}
-.special-slide-body h3{margin:0 0 8px;font-size:1.1rem}
-.special-slide-body p{color:var(--color-muted);margin:0 0 12px}
-.special-slide-body span{color:var(--color-pink);font-size:.78rem;font-weight:800}
-.special-slider-arrow{width:42px;height:42px;border:1px solid var(--color-border);border-radius:50%;background:#fff;color:var(--color-pink);font-size:1.8rem;line-height:1;cursor:pointer}
-.special-slider-arrow:hover{background:var(--color-pink);color:#fff}
-.special-showcase-empty .special-slider-arrow{display:none}
-.special-showcase-empty .special-slider{grid-template-columns:minmax(0,1fr)}
-@media(max-width:760px){.special-slide-card{flex-basis:80%}.special-slider{grid-template-columns:34px minmax(0,1fr) 34px;gap:6px}.special-slider-arrow{width:34px;height:34px;font-size:1.4rem}}
-@media(max-width:480px){.special-slide-card{flex-basis:90%}.special-slider{grid-template-columns:1fr}.special-slider-arrow{display:none}}
+
+.premium-hero{
+  position:relative;
+  isolation:isolate;
+}
+
+.hero-special-showcase{
+  position:absolute;
+  right:max(28px,calc((100vw - 1180px)/2));
+  bottom:28px;
+  z-index:2;
+  width:270px;
+  padding:13px;
+  border:1px solid rgba(255,255,255,.38);
+  border-radius:18px;
+  background:rgba(39,25,31,.72);
+  box-shadow:0 12px 35px rgba(0,0,0,.25);
+  backdrop-filter:blur(12px);
+}
+
+.hero-special-heading{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-bottom:10px;
+  color:#fff;
+  font-size:.68rem;
+  font-weight:800;
+  letter-spacing:1px;
+}
+
+.hero-special-heading a{
+  color:#ffd7e4;
+  font-size:.72rem;
+  letter-spacing:0;
+  text-decoration:underline;
+  white-space:nowrap;
+}
+
+.hero-special-slider{
+  display:grid;
+  grid-template-columns:25px minmax(0,1fr) 25px;
+  align-items:center;
+  gap:5px;
+}
+
+.hero-special-track{
+  display:flex;
+  min-width:0;
+  overflow:hidden;
+  border-radius:11px;
+}
+
+.hero-special-slide{
+  display:block;
+  flex:0 0 100%;
+  min-width:0;
+  color:#fff;
+  text-decoration:none;
+}
+
+.hero-special-slide img{
+  width:100%;
+  height:116px;
+  object-fit:cover;
+  border-radius:9px;
+}
+
+.hero-special-product-name{
+  display:block;
+  overflow:hidden;
+  margin-top:7px;
+  font-size:.83rem;
+  font-weight:700;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+
+.hero-special-arrow{
+  width:25px;
+  height:30px;
+  padding:0;
+  border:0;
+  border-radius:8px;
+  background:rgba(255,255,255,.17);
+  color:#fff;
+  font-size:1.25rem;
+  cursor:pointer;
+}
+
+.hero-special-arrow:hover{
+  background:var(--color-pink);
+}
+
+.hero-special-caption{
+  margin:8px 0 0;
+  color:#f8dce6;
+  font-size:.68rem;
+  text-align:center;
+}
+
+.hero-special-loading{
+  color:#fff;
+  font-size:.75rem;
+  padding:12px 0;
+}
+
+.hero-special-showcase[hidden]{
+  display:none;
+}
+
+@media(max-width:900px){
+  .hero-special-showcase{
+    right:22px;
+    bottom:22px;
+    width:235px;
+  }
+  .hero-special-slide img{height:96px}
+}
+
+@media(max-width:650px){
+  .premium-hero{
+    display:block;
+    padding-bottom:260px;
+  }
+  .hero-special-showcase{
+    right:18px;
+    bottom:18px;
+    left:18px;
+    width:auto;
+    max-width:320px;
+    margin-left:auto;
+  }
+}
