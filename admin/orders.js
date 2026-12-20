@@ -371,7 +371,7 @@ function filterOrders(){
 
         const phone = String(
             order.customer?.phone || order.phone || ""
-        ).replace(/\\s+/g, "").toLowerCase();
+        ).replace(/\s+/g, "").toLowerCase();
 
         const orderStatus = String(
             order.orderStatus || "Pending"
