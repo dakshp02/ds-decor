@@ -22,7 +22,7 @@ if (newsletterForm) {
   newsletterForm.addEventListener("submit", (event) => {
     event.preventDefault();
     newsletterForm.reset();
-    alert("Thank you for subscribing to DS Decor updates.");
+    alert("Thank you for subscribing to D's Decoart updates.");
   });
 }
 
@@ -105,7 +105,7 @@ function createProductCard(product) {
   const productName = escapeHtml(product.name || "Untitled Gift");
   const productCategory = escapeHtml(product.category || "Customized Gift");
   const productDescription = escapeHtml(
-    getShortDescription(product.description || "Beautifully customized gift from DS Decor.")
+    getShortDescription(product.description || "Beautifully customized gift from D's Decoart.")
   );
   const productImage = escapeHtml(
     product.image || "https://placehold.co/900x700/f8f8f8/e91e63?text=DS+Decor"
