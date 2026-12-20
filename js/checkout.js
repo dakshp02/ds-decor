@@ -1167,6 +1167,10 @@ async function saveOrder(
     }
 
 
+    // Clear the saved cart only after Firestore confirms the order was saved.
+    // This also covers the WhatsApp popup-blocked fallback below.
+    localStorage.removeItem("dsDecoartCart");
+
     const whatsappMessage =
         buildWhatsAppOrderMessage(orderData);
 
