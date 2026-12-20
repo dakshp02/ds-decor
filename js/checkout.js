@@ -1421,5 +1421,5 @@ window.addEventListener(
 
 
 console.log(
-    "DS Decor Checkout Loaded"
+    "D's Decoart Checkout Loaded"
 );
