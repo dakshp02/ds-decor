@@ -282,7 +282,7 @@ function updateOrderSummary() {
 
 
     deliveryChargeElement.textContent =
-        "FREE";
+        "To be confirmed on WhatsApp";
 
 
     if (discountAmount > 0) {
@@ -1003,8 +1003,9 @@ async function submitOrder(
             discount:
                 discountAmount,
 
+            // Owner will confirm delivery charges directly on WhatsApp.
             delivery:
-                0,
+                null,
 
             total:
                 finalTotal
@@ -1055,8 +1056,12 @@ async function submitOrder(
             `<i class="fa-solid fa-spinner fa-spin"></i> Placing Order...`;
 
 
+        // Open the WhatsApp tab during the user action to avoid popup blocking.
+        const whatsappWindow = window.open("about:blank", "_blank");
+
         await saveOrder(
-            orderData
+            orderData,
+            whatsappWindow
         );
 
 
@@ -1090,7 +1095,8 @@ async function submitOrder(
 ===================================================== */
 
 async function saveOrder(
-    orderData
+    orderData,
+    whatsappWindow
 ) {
 
     const orderId =
@@ -1113,6 +1119,31 @@ async function saveOrder(
     );
 
 
+    const whatsappMessage =
+        buildWhatsAppOrderMessage(orderData);
+
+    const whatsappUrl =
+        `https://wa.me/919309454344?text=${encodeURIComponent(
+            whatsappMessage
+        )}`;
+
+
+    if (whatsappWindow && !whatsappWindow.closed) {
+
+        whatsappWindow.location.href =
+            whatsappUrl;
+
+    } else {
+
+        // Fallback if the browser blocks the new tab.
+        window.location.href =
+            whatsappUrl;
+
+        return;
+
+    }
+
+
     checkoutForm.reset();
 
 
@@ -1120,6 +1151,59 @@ async function saveOrder(
         `success.html?order=${encodeURIComponent(
             orderId
         )}`;
+
+}
+
+
+/* =====================================================
+                WHATSAPP ORDER MESSAGE
+===================================================== */
+
+function buildWhatsAppOrderMessage(
+    order
+) {
+
+    const productTotal =
+        Math.max(
+            0,
+            Number(order.pricing.subtotal || 0) -
+            Number(order.pricing.discount || 0)
+        );
+
+    const fullAddress = [
+        order.address.line1,
+        order.address.line2,
+        order.address.city,
+        order.address.state,
+        order.address.pincode
+    ].filter(Boolean).join(", ");
+
+    return [
+        "*NEW WEBSITE ORDER - D's Decoart*",
+        "",
+        `Order ID: ${order.orderId}`,
+        "",
+        "*CUSTOMER DETAILS*",
+        `Name: ${order.customer.name}`,
+        `Phone: ${order.customer.phone}`,
+        `Email: ${order.customer.email || "Not provided"}`,
+        "",
+        "*ORDER DETAILS*",
+        `Product: ${order.product.name}`,
+        `Category: ${order.product.category || "Gift"}`,
+        `Product Price: ${formatCurrency(order.product.price)}`,
+        `Subtotal: ${formatCurrency(order.pricing.subtotal)}`,
+        `Discount: ${formatCurrency(order.pricing.discount)}`,
+        `Product total (excluding delivery): ${formatCurrency(productTotal)}`,
+        "",
+        "*DELIVERY DETAILS*",
+        `Address: ${fullAddress}`,
+        `Preferred delivery date: ${order.deliveryDate || "Not specified"}`,
+        `Delivery instructions: ${order.address.instructions || "None"}`,
+        `Order notes: ${order.notes || "None"}`,
+        "",
+        "Please check order availability and confirm delivery charges and the final payable amount with the customer on WhatsApp."
+    ].join("\n");
 
 }
 
