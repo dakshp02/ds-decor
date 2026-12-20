@@ -65,7 +65,7 @@ function renderProductDetail(product) {
   const productName = escapeHtml(product.name || "Untitled Gift");
   const productCategory = escapeHtml(product.category || "Customized Gift");
   const productDescription = escapeHtml(
-    product.description || "Beautifully customized gift from DS Decor."
+    product.description || "Beautifully customized gift from D's Decoart."
   );
   const productImage = escapeHtml(
     product.image || "https://placehold.co/1000x900/f8f8f8/e91e63?text=DS+Decor"
@@ -74,7 +74,7 @@ function renderProductDetail(product) {
   const availabilityClass = product.available === false ? "badge-muted" : "badge-success";
   const productId = encodeURIComponent(product.productId);
 
-  document.title = `${product.name || "Product"} | DS Decor`;
+  document.title = `${product.name || "Product"} | D's Decoart`;
 
   productDetail.innerHTML = `
     <article class="product-detail-grid">
