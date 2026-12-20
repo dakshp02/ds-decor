@@ -1,5 +1,5 @@
 /* =====================================================
-                DS DECOR ADMIN LOGIN
+                D'S DECOART ADMIN LOGIN
 ===================================================== */
 
 import {
@@ -263,7 +263,7 @@ observeAdmin(
 );
 console.log(
 
-    "DS Decor Admin Login Ready"
+    "D's Decoart Admin Login Ready"
 
 );
 /* =====================================================
