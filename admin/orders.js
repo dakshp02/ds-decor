@@ -675,13 +675,13 @@ sendBillWhatsAppButton.addEventListener("click", () => {
 
     const phone = String(
         selectedOrder.customer?.phone || selectedOrder.phone || ""
-    ).replace(/\\D/g, "");
+    ).replace(/\D/g, "");
 
     const whatsappPhone = phone.length === 10
         ? `91${phone}`
         : phone;
 
-    if (!/^91[6-9]\\d{9}$/.test(whatsappPhone)) {
+    if (!/^91[6-9]\d{9}$/.test(whatsappPhone)) {
         alert("This order does not have a valid Indian mobile number.");
         return;
     }
@@ -711,7 +711,7 @@ sendBillWhatsAppButton.addEventListener("click", () => {
         "",
         "Please let us know if you have any questions about your order.",
         "Thank you for choosing D's Decoart. ❤️"
-    ].join("\\n");
+    ].join("\n");
 
     const whatsappUrl = `https://wa.me/${whatsappPhone}?text=${encodeURIComponent(message)}`;
     window.open(whatsappUrl, "_blank", "noopener");
