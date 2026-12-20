@@ -1398,3 +1398,125 @@ body{
         transform:rotate(360deg);
     }
 }
+
+/* =====================================================
+                DELIVERY & FINAL BILL
+===================================================== */
+
+.billing-section {
+    margin: 0 0 35px;
+    padding: 22px;
+    border: 1px solid var(--color-border);
+    border-radius: 18px;
+    background: #FAFAFA;
+}
+
+.billing-section h3 {
+    margin: 0 0 8px;
+    font-size: 1.15rem;
+    color: var(--color-text);
+}
+
+.billing-help {
+    margin: 0 0 16px;
+    color: var(--color-muted);
+    font-size: .9rem;
+    line-height: 1.6;
+}
+
+.billing-section label {
+    display: block;
+    margin: 0 0 8px;
+    font-size: .9rem;
+    font-weight: 600;
+}
+
+#deliveryChargeInput {
+    display: block;
+    width: 100%;
+    height: 50px;
+    margin: 0 0 16px;
+    padding: 0 14px;
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    background: var(--color-white);
+    color: var(--color-text);
+    font: inherit;
+}
+
+#deliveryChargeInput:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 4px rgba(233, 30, 99, .10);
+}
+
+.billing-summary {
+    display: grid;
+    gap: 8px;
+    margin: 16px 0;
+}
+
+.billing-summary:empty {
+    display: none;
+}
+
+.billing-summary .billing-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    color: var(--color-muted);
+    font-size: .92rem;
+}
+
+.billing-summary .billing-total {
+    padding-top: 10px;
+    border-top: 1px solid var(--color-border);
+    color: var(--color-text);
+    font-weight: 700;
+}
+
+.billing-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+}
+
+.billing-actions .update-btn,
+.whatsapp-bill-btn {
+    width: 100%;
+    min-height: 52px;
+    margin: 0;
+}
+
+.whatsapp-bill-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 18px;
+    border: 0;
+    border-radius: 14px;
+    background: #16A34A;
+    color: #fff;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.whatsapp-bill-btn:hover:not(:disabled) {
+    background: #15803D;
+}
+
+.whatsapp-bill-btn:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+
+@media (max-width: 767px) {
+    .billing-section {
+        padding: 18px 14px;
+    }
+
+    .billing-section h3 {
+        font-size: 1.05rem;
+    }
+}
