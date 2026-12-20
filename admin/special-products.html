@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>D's Decoart | Special Products</title>
+    <meta name="description" content="Manage special request products for D's Decoart">
+    <meta name="robots" content="noindex,nofollow">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="special-products.css">
+</head>
+<body>
+    <header class="admin-header">
+        <div class="header-inner">
+            <a href="dashboard.html" class="brand"><span class="logo-mark">DS</span><span>D's Decoart Admin</span></a>
+            <nav class="admin-nav">
+                <a href="dashboard.html" class="nav-link">Dashboard</a>
+                <a href="products.html" class="nav-link">Regular Products</a>
+                <button id="logoutBtn" class="logout-btn" type="button">Logout</button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="page-header">
+            <span class="section-label">SPECIAL PRODUCT MANAGEMENT</span>
+            <h1>Manage Special Products</h1>
+            <p>Showcase custom creations that customers can request. These items are separate from the regular catalogue and do not have prices or checkout.</p>
+        </section>
+
+        <section class="toolbar">
+            <input type="search" id="searchInput" placeholder="Search special products by name">
+            <button id="addProductBtn" class="primary-btn" type="button">+ Add Special Product</button>
+        </section>
+
+        <section class="table-container">
+            <table>
+                <thead><tr><th>Image</th><th>Name</th><th>Description</th><th>Visibility</th><th>Actions</th></tr></thead>
+                <tbody id="productsTableBody"><tr><td colspan="5" class="loading-cell">Loading special products...</td></tr></tbody>
+            </table>
+        </section>
+
+        <section id="emptyState" class="empty-state hidden">
+            <h3>No Special Products Found</h3>
+            <p>Click “Add Special Product” to showcase your first custom creation.</p>
+        </section>
+    </main>
+
+    <div id="productModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Add Special Product</h2>
+                <button id="closeModal" class="close-btn" type="button" aria-label="Close">×</button>
+            </div>
+            <form id="productForm">
+                <div class="form-group">
+                    <label for="productName">Product Name</label>
+                    <input type="text" id="productName" maxlength="100" required>
+                </div>
+                <div class="form-group">
+                    <label for="productDescription">Description</label>
+                    <textarea id="productDescription" rows="5" maxlength="1000" placeholder="Describe the custom product or work..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="productImage">Product Image</label>
+                    <input type="file" id="productImage" accept="image/*">
+                    <small>Choose a clear image (maximum 5 MB). An image is required when creating a product.</small>
+                </div>
+                <div class="form-group">
+                    <label for="activeProduct">Show on Website</label>
+                    <select id="activeProduct">
+                        <option value="true">Visible</option>
+                        <option value="false">Hidden</option>
+                    </select>
+                </div>
+                <div class="image-preview"><img id="imagePreview" alt="Image preview" src="../assets/placeholder.png"></div>
+                <div class="modal-actions">
+                    <button type="button" id="cancelBtn" class="secondary-btn">Cancel</button>
+                    <button type="submit" id="saveProductBtn" class="primary-btn">Save Special Product</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <script type="module" src="special-products.js"></script>
+</body>
+</html>
