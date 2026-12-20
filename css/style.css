@@ -871,7 +871,7 @@ h2 {
 }
 
 /* =====================================================
-   HERO CORNER SPECIAL PRODUCTS SLIDESHOW
+   HERO SPECIAL PRODUCTS SLIDESHOW
 ===================================================== */
 
 .premium-hero{
@@ -882,14 +882,14 @@ h2 {
 .hero-special-showcase{
   position:absolute;
   right:max(28px,calc((100vw - 1180px)/2));
-  bottom:28px;
+  bottom:30px;
   z-index:2;
-  width:270px;
-  padding:13px;
-  border:1px solid rgba(255,255,255,.38);
+  width:300px;
+  padding:14px;
+  border:1px solid rgba(255,255,255,.4);
   border-radius:18px;
-  background:rgba(39,25,31,.72);
-  box-shadow:0 12px 35px rgba(0,0,0,.25);
+  background:rgba(38,24,30,.78);
+  box-shadow:0 12px 35px rgba(0,0,0,.24);
   backdrop-filter:blur(12px);
 }
 
@@ -898,7 +898,7 @@ h2 {
   align-items:center;
   justify-content:space-between;
   gap:10px;
-  margin-bottom:10px;
+  margin-bottom:12px;
   color:#fff;
   font-size:.68rem;
   font-weight:800;
@@ -915,9 +915,9 @@ h2 {
 
 .hero-special-slider{
   display:grid;
-  grid-template-columns:25px minmax(0,1fr) 25px;
+  grid-template-columns:28px minmax(0,1fr) 28px;
   align-items:center;
-  gap:5px;
+  gap:7px;
 }
 
 .hero-special-track{
@@ -928,33 +928,38 @@ h2 {
 }
 
 .hero-special-slide{
-  display:block;
+  display:grid;
+  grid-template-columns:104px minmax(0,1fr);
   flex:0 0 100%;
+  align-items:center;
+  gap:12px;
   min-width:0;
   color:#fff;
   text-decoration:none;
 }
 
 .hero-special-slide img{
-  width:100%;
-  height:116px;
+  width:104px;
+  height:82px;
   object-fit:cover;
-  border-radius:9px;
+  object-position:center;
+  border-radius:10px;
 }
 
 .hero-special-product-name{
-  display:block;
+  display:-webkit-box;
   overflow:hidden;
-  margin-top:7px;
-  font-size:.83rem;
+  font-size:.9rem;
   font-weight:700;
-  text-overflow:ellipsis;
-  white-space:nowrap;
+  line-height:1.4;
+  overflow-wrap:anywhere;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:2;
 }
 
 .hero-special-arrow{
-  width:25px;
-  height:30px;
+  width:28px;
+  height:32px;
   padding:0;
   border:0;
   border-radius:8px;
@@ -969,9 +974,9 @@ h2 {
 }
 
 .hero-special-caption{
-  margin:8px 0 0;
+  margin:10px 0 0;
   color:#f8dce6;
-  font-size:.68rem;
+  font-size:.7rem;
   text-align:center;
 }
 
@@ -989,22 +994,31 @@ h2 {
   .hero-special-showcase{
     right:22px;
     bottom:22px;
-    width:235px;
+    width:280px;
   }
-  .hero-special-slide img{height:96px}
 }
 
 @media(max-width:650px){
   .premium-hero{
     display:block;
-    padding-bottom:260px;
+    padding-bottom:46px;
   }
+
   .hero-special-showcase{
-    right:18px;
-    bottom:18px;
-    left:18px;
-    width:auto;
-    max-width:320px;
-    margin-left:auto;
+    position:relative;
+    right:auto;
+    bottom:auto;
+    width:calc(100% - 36px);
+    max-width:360px;
+    margin:28px 18px 0 auto;
+  }
+
+  .hero-special-slide{
+    grid-template-columns:112px minmax(0,1fr);
+  }
+
+  .hero-special-slide img{
+    width:112px;
+    height:88px;
   }
 }
