@@ -3,7 +3,7 @@ import {
     getDoc,
     collection,
     getDocs,
-    addDoc,
+    runTransaction,
     serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
@@ -1074,6 +1074,7 @@ async function submitOrder(
 
 
         alert(
+            error.message ||
             "Unable to place order. Please try again."
         );
 
@@ -1107,16 +1108,111 @@ async function saveOrder(
         orderId;
 
 
-    await addDoc(
+    const orderRef =
+        doc(
+            collection(
+                db,
+                "orders"
+            )
+        );
 
-        collection(
+    if (orderData.coupon) {
+
+        const couponRef =
+            doc(
+                db,
+                "coupons",
+                orderData.coupon.id
+            );
+
+        await runTransaction(
             db,
-            "orders"
-        ),
+            async (transaction) => {
 
-        orderData
+                const couponSnapshot =
+                    await transaction.get(
+                        couponRef
+                    );
 
-    );
+                if (!couponSnapshot.exists()) {
+                    throw new Error(
+                        "This coupon no longer exists. Please remove it and try again."
+                    );
+                }
+
+                const currentCoupon =
+                    couponSnapshot.data();
+
+                const today =
+                    getTodayDate();
+
+                if (currentCoupon.active === false) {
+                    throw new Error(
+                        "This coupon is no longer active."
+                    );
+                }
+
+                if (
+                    currentCoupon.startDate &&
+                    today < currentCoupon.startDate
+                ) {
+                    throw new Error(
+                        "This coupon is not active yet."
+                    );
+                }
+
+                if (
+                    currentCoupon.expiryDate &&
+                    today > currentCoupon.expiryDate
+                ) {
+                    throw new Error(
+                        "This coupon has expired."
+                    );
+                }
+
+                const usageLimit =
+                    Number(currentCoupon.usageLimit || 0);
+
+                const usageCount =
+                    Number(currentCoupon.usageCount || 0);
+
+                if (
+                    usageLimit > 0 &&
+                    usageCount >= usageLimit
+                ) {
+                    throw new Error(
+                        "Sorry, this coupon has reached its usage limit."
+                    );
+                }
+
+                transaction.update(
+                    couponRef,
+                    {
+                        usageCount: usageCount + 1
+                    }
+                );
+
+                transaction.set(
+                    orderRef,
+                    orderData
+                );
+
+            }
+        );
+
+    } else {
+
+        await runTransaction(
+            db,
+            async (transaction) => {
+                transaction.set(
+                    orderRef,
+                    orderData
+                );
+            }
+        );
+
+    }
 
 
     const whatsappMessage =
