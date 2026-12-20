@@ -165,7 +165,7 @@ loadHomeProducts();
 
 
 // =====================================================
-// SPECIAL PRODUCTS SHOWCASE
+// HERO CORNER SPECIAL PRODUCTS SLIDESHOW
 // =====================================================
 
 async function loadHomeSpecialProducts() {
@@ -179,34 +179,46 @@ async function loadHomeSpecialProducts() {
       .filter((product) => product.active === true);
 
     if (!products.length) {
-      const section = track.closest(".special-showcase-section");
-      if (section) section.classList.add("special-showcase-empty");
-      track.innerHTML = '<div class="message-box">Our special creations will be showcased here soon.</div>';
+      const showcase = track.closest(".hero-special-showcase");
+      if (showcase) showcase.hidden = true;
       return;
     }
 
     track.innerHTML = products.map((product) => {
       const name = escapeHtml(product.name || "Special creation");
-      const description = escapeHtml(getShortDescription(product.description || "A custom creation from D's Decoart."));
       const image = escapeHtml(product.image || "https://placehold.co/900x700/f8f8f8/e91e63?text=DS+Decor");
-      return `<article class="special-slide-card">
+      return `<a class="hero-special-slide" href="special-products.html">
         <img src="${image}" alt="${name}" loading="lazy">
-        <div class="special-slide-body">
-          <h3>${name}</h3>
-          <p>${description}</p>
-          <span>Available on special request</span>
-        </div>
-      </article>`;
+        <span class="hero-special-product-name">${name}</span>
+      </a>`;
     }).join("");
 
-    const previous = document.querySelector("#specialPrev");
-    const next = document.querySelector("#specialNext");
-    const scrollAmount = () => Math.max(track.clientWidth * 0.8, 260);
-    previous?.addEventListener("click", () => track.scrollBy({ left: -scrollAmount(), behavior: "smooth" }));
-    next?.addEventListener("click", () => track.scrollBy({ left: scrollAmount(), behavior: "smooth" }));
+    let currentIndex = 0;
+    const slides = [...track.querySelectorAll(".hero-special-slide")];
+    const showSlide = (index) => {
+      currentIndex = (index + slides.length) % slides.length;
+      track.style.transform = `translateX(-${currentIndex * 100}%)`;
+    };
+
+    document.querySelector("#specialPrev")?.addEventListener("click", () => showSlide(currentIndex - 1));
+    document.querySelector("#specialNext")?.addEventListener("click", () => showSlide(currentIndex + 1));
+
+    if (slides.length > 1) {
+      let autoplay = window.setInterval(() => showSlide(currentIndex + 1), 4000);
+      const showcase = track.closest(".hero-special-showcase");
+      showcase?.addEventListener("mouseenter", () => window.clearInterval(autoplay));
+      showcase?.addEventListener("mouseleave", () => {
+        window.clearInterval(autoplay);
+        autoplay = window.setInterval(() => showSlide(currentIndex + 1), 4000);
+      });
+    } else {
+      document.querySelector("#specialPrev")?.setAttribute("hidden", "");
+      document.querySelector("#specialNext")?.setAttribute("hidden", "");
+    }
   } catch (error) {
     console.error("Error loading homepage special creations:", error);
-    track.innerHTML = '<div class="message-box">Special creations are temporarily unavailable.</div>';
+    const showcase = track.closest(".hero-special-showcase");
+    if (showcase) showcase.hidden = true;
   }
 }
 
