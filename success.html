@@ -3,15 +3,24 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Payment Success | DS Decor</title>
+    <title>Order Received | D's Decoart</title>
     <link rel="stylesheet" href="css/style.css" />
     <link rel="stylesheet" href="css/responsive.css" />
   </head>
   <body>
     <main class="placeholder-page">
-      <h1>Payment Successful</h1>
-      <p>Order ID and Payment ID will be displayed here after payment integration.</p>
+      <h1>Order Received!</h1>
+      <p>Your order has been saved successfully.</p>
+      <p>Your order details have been sent to the shop on WhatsApp. The shop will contact you on WhatsApp to confirm delivery availability, delivery charges, and the final payable amount.</p>
+      <p><strong>Order ID:</strong> <span id="orderId">Loading...</span></p>
       <a class="btn btn-primary" href="index.html">Continue Shopping</a>
     </main>
+
+    <script>
+      const params = new URLSearchParams(window.location.search);
+      const orderId = params.get("order");
+      document.querySelector("#orderId").textContent =
+        orderId || "Not available";
+    </script>
   </body>
 </html>
