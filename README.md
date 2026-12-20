@@ -1,4 +1,4 @@
-# DS Decor E-commerce Website
+# D's Decoart E-commerce Website
 
 Milestone 1 creates the project structure, homepage layout, Firebase connection files, and the first Firestore product fetch.
 
