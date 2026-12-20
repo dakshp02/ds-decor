@@ -1532,5 +1532,5 @@ function escapeHtml(value) {
 ===================================================== */
 
 console.log(
-    "DS Decor Coupons Loaded"
+    "D's Decoart Coupons Loaded"
 );
