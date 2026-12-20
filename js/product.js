@@ -3,6 +3,7 @@ import {
   getDoc,
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 import { db } from "./firebase.js";
+import { addToCart } from "./cart.js";
 import {
   escapeHtml,
   formatPrice,
@@ -95,6 +96,7 @@ function renderProductDetail(product) {
           <span class="status-badge ${availabilityClass}">${availabilityText}</span>
         </div>
         <div class="detail-actions">
+          <button class="btn btn-outline" id="addDetailToCart" type="button">Add to Cart</button>
           <a class="btn btn-primary" href="checkout.html?id=${productId}">Buy Now</a>
           <a class="btn btn-outline" href="products.html">Back to Products</a>
         </div>
@@ -105,6 +107,18 @@ function renderProductDetail(product) {
       </div>
     </article>
   `;
+
+  document.querySelector("#addDetailToCart")?.addEventListener("click", (event) => {
+    addToCart({
+      productId: product.productId,
+      name: product.name,
+      category: product.category,
+      image: product.image,
+      price: Number(product.price || 0)
+    });
+    event.currentTarget.textContent = "Added to Cart";
+    event.currentTarget.disabled = true;
+  });
 }
 
 async function renderRelatedProducts(currentProduct) {
