@@ -4,8 +4,10 @@ import {
   query,
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 import { db } from "./firebase.js";
+import { setupCart } from "./cart.js";
 
 export function setupNavbar() {
+  setupCart();
   const navToggle = document.querySelector(".nav-toggle");
   const navLinks = document.querySelector("#navLinks");
 
@@ -59,6 +61,7 @@ export function createProductCard(product) {
           <span class="product-price">${productPrice}</span>
           <div class="product-actions">
             <a class="btn btn-outline" href="product.html?id=${productId}">View Details</a>
+            <button class="btn btn-outline" type="button" data-add-to-cart data-product-id="${productId}" data-product-name="${productName}" data-product-category="${productCategory}" data-product-image="${productImage}" data-product-price="${Number(product.price || 0)}">Add to Cart</button>
             <a class="btn btn-primary" href="checkout.html?id=${productId}">Buy Now</a>
           </div>
         </div>
