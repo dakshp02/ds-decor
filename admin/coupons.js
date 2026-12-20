@@ -68,6 +68,9 @@ const maximumDiscount =
 const maximumDiscountGroup =
     document.querySelector("#maximumDiscountGroup");
 
+const advancedCouponOptions =
+    document.querySelector("#advancedCouponOptions");
+
 const startDate =
     document.querySelector("#startDate");
 
@@ -794,6 +797,7 @@ function openAddCouponModal() {
     couponActive.checked =
         true;
 
+    advancedCouponOptions.open = false;
 
     updateMaximumDiscountVisibility();
 
@@ -925,6 +929,13 @@ function openEditCouponModal(
     couponActive.checked =
         coupon.active !== false;
 
+    advancedCouponOptions.open = Boolean(
+        coupon.minimumOrder ||
+        coupon.maximumDiscount ||
+        coupon.startDate ||
+        coupon.expiryDate ||
+        coupon.usageLimit
+    );
 
     updateMaximumDiscountVisibility();
 
@@ -1123,18 +1134,7 @@ couponForm.addEventListener(
                         VALIDATE DATES
         ===================================================== */
 
-        if (!start || !expiry) {
-
-            alert(
-                "Please select both start and expiry dates."
-            );
-
-            return;
-
-        }
-
-
-        if (expiry < start) {
+        if (start && expiry && expiry < start) {
 
             alert(
                 "Expiry date cannot be before the start date."
