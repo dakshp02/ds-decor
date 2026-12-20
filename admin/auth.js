@@ -1,5 +1,5 @@
 /* =====================================================
-                DS DECOR ADMIN AUTH
+                D'S DECOART ADMIN AUTH
 ===================================================== */
 
 import { auth } from "../js/firebase.js";
