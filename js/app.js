@@ -162,3 +162,52 @@ function escapeHtml(value) {
 }
 
 loadHomeProducts();
+
+
+// =====================================================
+// SPECIAL PRODUCTS SHOWCASE
+// =====================================================
+
+async function loadHomeSpecialProducts() {
+  const track = document.querySelector("#homeSpecialProducts");
+  if (!track) return;
+
+  try {
+    const snapshot = await getDocs(collection(db, "specialProducts"));
+    const products = snapshot.docs
+      .map((item) => ({ id: item.id, ...item.data() }))
+      .filter((product) => product.active === true);
+
+    if (!products.length) {
+      const section = track.closest(".special-showcase-section");
+      if (section) section.classList.add("special-showcase-empty");
+      track.innerHTML = '<div class="message-box">Our special creations will be showcased here soon.</div>';
+      return;
+    }
+
+    track.innerHTML = products.map((product) => {
+      const name = escapeHtml(product.name || "Special creation");
+      const description = escapeHtml(getShortDescription(product.description || "A custom creation from D's Decoart."));
+      const image = escapeHtml(product.image || "https://placehold.co/900x700/f8f8f8/e91e63?text=DS+Decor");
+      return `<article class="special-slide-card">
+        <img src="${image}" alt="${name}" loading="lazy">
+        <div class="special-slide-body">
+          <h3>${name}</h3>
+          <p>${description}</p>
+          <span>Available on special request</span>
+        </div>
+      </article>`;
+    }).join("");
+
+    const previous = document.querySelector("#specialPrev");
+    const next = document.querySelector("#specialNext");
+    const scrollAmount = () => Math.max(track.clientWidth * 0.8, 260);
+    previous?.addEventListener("click", () => track.scrollBy({ left: -scrollAmount(), behavior: "smooth" }));
+    next?.addEventListener("click", () => track.scrollBy({ left: scrollAmount(), behavior: "smooth" }));
+  } catch (error) {
+    console.error("Error loading homepage special creations:", error);
+    track.innerHTML = '<div class="message-box">Special creations are temporarily unavailable.</div>';
+  }
+}
+
+loadHomeSpecialProducts();
