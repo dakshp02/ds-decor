@@ -1044,6 +1044,50 @@ async function submitOrder(
 
 
 /* =====================================================
+                VALIDATE CURRENT PRODUCTS
+===================================================== */
+
+async function validateOrderProducts(transaction, orderData) {
+    const productSnapshots = await Promise.all(
+        orderData.products.map((item) =>
+            transaction.get(
+                doc(db, "products", item.id)
+            )
+        )
+    );
+
+    productSnapshots.forEach((snapshot, index) => {
+        const orderedProduct = orderData.products[index];
+
+        if (!snapshot.exists()) {
+            throw new Error(
+                `${orderedProduct.name} is no longer available. Please return to the cart and review your order.`
+            );
+        }
+
+        const latestProduct = snapshot.data();
+
+        if (latestProduct.available === false) {
+            throw new Error(
+                `${orderedProduct.name} is currently unavailable. Please remove it from your cart.`
+            );
+        }
+
+        const latestPrice = Number(latestProduct.price);
+
+        if (
+            !Number.isFinite(latestPrice) ||
+            latestPrice !== Number(orderedProduct.price)
+        ) {
+            throw new Error(
+                `The price of ${orderedProduct.name} has changed. Please review the updated price before placing your order.`
+            );
+        }
+    });
+}
+
+
+/* =====================================================
                 SAVE ORDER
 ===================================================== */
 
@@ -1094,6 +1138,10 @@ async function saveOrder(
 
                 const currentCoupon =
                     couponSnapshot.data();
+
+                // Recheck every product inside the same transaction as the order.
+                // This prevents an order being saved with a stale price or unavailable item.
+                await validateOrderProducts(transaction, orderData);
 
                 const today =
                     getTodayDate();
@@ -1157,6 +1205,8 @@ async function saveOrder(
         await runTransaction(
             db,
             async (transaction) => {
+                await validateOrderProducts(transaction, orderData);
+
                 transaction.set(
                     orderRef,
                     orderData
