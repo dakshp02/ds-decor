@@ -57,6 +57,8 @@ const termsAccepted =
 
 let currentProduct = null;
 
+let currentProducts = [];
+
 let subtotal = 0;
 
 let appliedCoupon = null;
@@ -72,63 +74,48 @@ initializeCheckout();
 
 
 async function initializeCheckout() {
-
-    const productId =
-        getProductIdFromUrl();
-
-
-    if (!productId) {
-
-        renderEmptyState(
-            "No product selected.",
-            "Please go back and choose a product."
-        );
-
-        return;
-
-    }
-
+    const params = new URLSearchParams(window.location.search);
+    const cartMode = params.get("cart") === "1";
 
     try {
+        if (cartMode) {
+            const savedCart = JSON.parse(localStorage.getItem("dsDecoartCart") || "[]");
+            if (!Array.isArray(savedCart) || !savedCart.length) {
+                renderEmptyState("Your cart is empty.", "Please add products before checkout.");
+                return;
+            }
 
-        currentProduct =
-            await getProduct(
-                productId
-            );
+            const cartProducts = await Promise.all(savedCart.map(async (item) => {
+                const product = await getProduct(item.productId);
+                if (!product || product.available === false) return null;
+                return { ...product, quantity: Math.max(1, Number(item.quantity) || 1) };
+            }));
 
-
-        if (!currentProduct) {
-
-            renderEmptyState(
-                "Product not found.",
-                "The requested product does not exist."
-            );
-
-            return;
-
+            currentProducts = cartProducts.filter(Boolean);
+            if (!currentProducts.length) {
+                renderEmptyState("Products unavailable.", "The items in your cart are no longer available.");
+                return;
+            }
+        } else {
+            const productId = getProductIdFromUrl();
+            if (!productId) {
+                renderEmptyState("No product selected.", "Please go back and choose a product.");
+                return;
+            }
+            const product = await getProduct(productId);
+            if (!product || product.available === false) {
+                renderEmptyState("Product not found.", "The requested product is unavailable.");
+                return;
+            }
+            currentProducts = [{ ...product, quantity: 1 }];
         }
 
-
-        renderCheckoutProduct(
-            currentProduct
-        );
-
-
+        currentProduct = currentProducts[0];
+        renderCheckoutProducts(currentProducts);
     } catch (error) {
-
-        console.error(
-            "Unable to initialize checkout:",
-            error
-        );
-
-
-        renderEmptyState(
-            "Something went wrong.",
-            "Unable to load product."
-        );
-
+        console.error("Unable to initialize checkout:", error);
+        renderEmptyState("Something went wrong.", "Unable to load your order. Please try again.");
     }
-
 }
 
 
@@ -196,57 +183,25 @@ async function getProduct(
                 RENDER PRODUCT
 ===================================================== */
 
-function renderCheckoutProduct(
-    product
-) {
+function renderCheckoutProducts(products) {
+    subtotal = products.reduce((sum, product) =>
+        sum + Number(product.price || 0) * Number(product.quantity || 1), 0);
 
-    const price =
-        Number(
-            product.price || 0
-        );
-
-
-    subtotal =
-        price;
-
-
-    checkoutItems.innerHTML = `
-
+    checkoutItems.innerHTML = products.map((product) => {
+        const price = Number(product.price || 0);
+        const quantity = Number(product.quantity || 1);
+        return `
         <div class="checkout-item">
-
-            <img
-                src="${escapeHtml(product.image || "")}"
-                alt="${escapeHtml(product.name)}">
-
+            <img src="${escapeHtml(product.image || "")}" alt="${escapeHtml(product.name)}">
             <div class="checkout-item-info">
-
-                <h3>
-                    ${escapeHtml(product.name)}
-                </h3>
-
-                <p>
-                    ${escapeHtml(
-                        product.category || "Gift"
-                    )}
-                </p>
-
+                <h3>${escapeHtml(product.name)}</h3>
+                <p>${escapeHtml(product.category || "Gift")} · Qty: ${quantity}</p>
             </div>
-
-            <div class="checkout-price">
-
-                ₹${price.toLocaleString(
-                    "en-IN"
-                )}
-
-            </div>
-
-        </div>
-
-    `;
-
+            <div class="checkout-price">₹${(price * quantity).toLocaleString("en-IN")}</div>
+        </div>`;
+    }).join("");
 
     updateOrderSummary();
-
 }
 
 
@@ -975,25 +930,22 @@ async function submitOrder(
         deliveryDate,
 
         product: {
-
-            id:
-                currentProduct.productId,
-
-            name:
-                currentProduct.name,
-
-            category:
-                currentProduct.category,
-
-            image:
-                currentProduct.image,
-
-            price:
-                Number(
-                    currentProduct.price || 0
-                )
-
+            id: currentProduct.productId,
+            name: currentProduct.name,
+            category: currentProduct.category,
+            image: currentProduct.image,
+            price: Number(currentProduct.price || 0)
         },
+
+        products: currentProducts.map((product) => ({
+            id: product.productId,
+            name: product.name,
+            category: product.category || "Gift",
+            image: product.image || "",
+            price: Number(product.price || 0),
+            quantity: Number(product.quantity || 1),
+            lineTotal: Number(product.price || 0) * Number(product.quantity || 1)
+        })),
 
         pricing: {
 
@@ -1285,9 +1237,16 @@ function buildWhatsAppOrderMessage(
         `Email: ${order.customer.email || "Not provided"}`,
         "",
         "*ORDER DETAILS*",
-        `Product: ${order.product.name}`,
-        `Category: ${order.product.category || "Gift"}`,
-        `Product Price: ${formatCurrency(order.product.price)}`,
+        "*Items ordered*",
+        ...(order.products || [{
+            name: order.product.name,
+            category: order.product.category,
+            price: order.product.price,
+            quantity: 1,
+            lineTotal: order.product.price
+        }]).map((product, index) =>
+            `${index + 1}. ${product.name} | Qty: ${product.quantity} | ${formatCurrency(product.lineTotal)}`
+        ),
         `Subtotal: ${formatCurrency(order.pricing.subtotal)}`,
         `Discount: ${formatCurrency(order.pricing.discount)}`,
         `Product total (excluding delivery): ${formatCurrency(productTotal)}`,
