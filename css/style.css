@@ -923,9 +923,14 @@ h2 {
 .hero-special-track{
   display:flex;
   min-width:0;
-  overflow:hidden;
+  overflow-x:auto;
+  overflow-y:hidden;
   border-radius:11px;
+  scroll-snap-type:x mandatory;
+  scroll-behavior:smooth;
+  scrollbar-width:none;
 }
+.hero-special-track::-webkit-scrollbar{display:none}
 
 .hero-special-slide{
   display:grid;
@@ -934,6 +939,7 @@ h2 {
   align-items:center;
   gap:12px;
   min-width:0;
+  scroll-snap-align:start;
   color:#fff;
   text-decoration:none;
 }
