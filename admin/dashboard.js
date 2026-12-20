@@ -159,9 +159,9 @@ async function loadDashboardStats(){
 
         let pendingOrders = 0;
 
-        let completedOrders = 0;
+        let deliveredOrders = 0;
 
-        let revenue = 0;
+        let confirmedOrderValue = 0;
 
         snapshot.forEach(
 
@@ -177,17 +177,21 @@ async function loadDashboardStats(){
 
                 }
 
-                if(order.orderStatus==="Completed"){
+                if(order.orderStatus==="Delivered"){
 
-                    completedOrders++;
+                    deliveredOrders++;
 
                 }
 
-                revenue += Number(
+                const finalBill = Number(order.pricing?.total);
 
-                    order.product?.price || 0
-
-                );
+                if (
+                    order.deliveryChargeStatus === "Confirmed" &&
+                    Number.isFinite(finalBill) &&
+                    finalBill >= 0
+                ) {
+                    confirmedOrderValue += finalBill;
+                }
 
             }
 
@@ -197,11 +201,10 @@ async function loadDashboardStats(){
 
         pendingOrdersElement.textContent = pendingOrders;
 
-        completedOrdersElement.textContent = completedOrders;
+        completedOrdersElement.textContent = deliveredOrders;
 
         revenueElement.textContent =
-
-            `₹${revenue.toLocaleString("en-IN")}`;
+            `₹${confirmedOrderValue.toLocaleString("en-IN")}`;
 
     }
 
