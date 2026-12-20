@@ -667,6 +667,58 @@ grid-template-columns:1fr;
 
 }
 
+/* =====================================================
+                MOBILE WIDTH / OVERFLOW FIX
+===================================================== */
+
+@media (max-width: 768px) {
+
+    .checkout-layout,
+    .checkout-form-box,
+    .order-summary,
+    .checkout-form,
+    .form-row,
+    .form-group {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .checkout-form-box,
+    .order-summary {
+        padding: 22px 18px;
+    }
+
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+        display: block;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+    }
+
+    .checkout-item,
+    .summary-row {
+        min-width: 0;
+        flex-wrap: wrap;
+    }
+
+    .summary-row span:last-child {
+        text-align: right;
+        overflow-wrap: anywhere;
+    }
+
+}
+
+@media (max-width: 400px) {
+
+    .checkout-form-box,
+    .order-summary {
+        padding: 20px 14px;
+    }
+
+}
+
 @media(max-width:500px){
 
 .checkout-hero{
