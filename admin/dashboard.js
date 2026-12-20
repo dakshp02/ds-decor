@@ -187,6 +187,7 @@ async function loadDashboardStats(){
 
                 if (
                     order.deliveryChargeStatus === "Confirmed" &&
+                    order.orderStatus !== "Cancelled" &&
                     Number.isFinite(finalBill) &&
                     finalBill >= 0
                 ) {
