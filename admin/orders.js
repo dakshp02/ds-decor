@@ -244,6 +244,29 @@ async function loadOrders(){
                     RENDER ORDERS
 ===================================================== */
 
+function getOrderDisplayAmount(order) {
+    const deliveryConfirmed = order.deliveryChargeStatus === "Confirmed";
+    const savedFinalTotal = Number(order.pricing?.total);
+
+    if (deliveryConfirmed && Number.isFinite(savedFinalTotal)) {
+        return savedFinalTotal;
+    }
+
+    const subtotalValue = Number(order.pricing?.subtotal);
+    const subtotal = Number.isFinite(subtotalValue)
+        ? subtotalValue
+        : Number(order.product?.price || order.totalAmount || 0);
+    const discount = Number(
+        order.pricing?.discount ?? order.coupon?.discountAmount ?? 0
+    );
+
+    return Math.max(0, subtotal - discount);
+}
+
+/* =====================================================
+                    RENDER ORDERS
+===================================================== */
+
 function renderOrders(ordersList){
 
     ordersTableBody.innerHTML = "";
@@ -278,9 +301,7 @@ function renderOrders(ordersList){
             </td>
 
             <td>
-                ₹${Number(
-                    order.product?.price || order.totalAmount || 0
-                ).toLocaleString("en-IN")}
+                ₹${getOrderDisplayAmount(order).toLocaleString("en-IN")}
             </td>
 
             <td>
@@ -345,12 +366,12 @@ function filterOrders(){
         ).toLowerCase();
 
         const customerName = String(
-            order.customerName || ""
+            order.customer?.name || order.customerName || ""
         ).toLowerCase();
 
         const phone = String(
-            order.phone || ""
-        ).toLowerCase();
+            order.customer?.phone || order.phone || ""
+        ).replace(/\\s+/g, "").toLowerCase();
 
         const orderStatus = String(
             order.orderStatus || "Pending"
