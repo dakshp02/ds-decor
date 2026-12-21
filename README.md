@@ -1,29 +1,37 @@
 # D's Decoart E-commerce Website
 
-Milestone 1 creates the project structure, homepage layout, Firebase connection files, and the first Firestore product fetch.
+A multi-page gifting storefront with a Firebase-backed product catalogue, cart, checkout/order workflow, and an admin dashboard.
 
-## Current Scope
+## Customer pages
+- Home, About, Contact, Products and Product Details
+- Personalized-gift showcase
+- Shopping cart and checkout
+- Terms and order confirmation
 
-- Responsive homepage
-- Responsive navbar
-- Hero section
-- Shop by category section
-- First product loaded from Firestore
-- Footer
-- Placeholder pages for future milestones
+## Admin
+- Product and personalized-product management
+- Order management and Excel export
+- Coupon management
 
-## Local Testing
+## Technology
+- HTML, CSS and JavaScript ES modules
+- Firebase Authentication and Cloud Firestore
+- Supabase Storage for product images
 
-Run a local server from this folder:
+## Local testing
+Run from the project root:
 
 ```powershell
 python -m http.server 5500
 ```
 
-Then open:
+Open http://127.0.0.1:5500/.
 
-```text
-http://127.0.0.1:5500/
-```
+Do not open HTML files directly from the filesystem; ES module imports require an HTTP server.
 
-Do not open `index.html` directly, because ES module imports work best through a local server.
+## Important production checks
+- Verify Firestore Security Rules and Supabase Storage policies before launch.
+- Never put Firebase Admin or Supabase service-role credentials in frontend files.
+- Test the full order workflow and all contact links before accepting real orders.
+- Contact form enquiries currently open WhatsApp; they are not stored as website messages.
+- Newsletter signup is not connected to an email-marketing service.
