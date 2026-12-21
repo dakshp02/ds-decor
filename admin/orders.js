@@ -395,6 +395,11 @@ function filterOrders(){
                 EXPORT FILTERED ORDERS TO EXCEL
 ===================================================== */
 
+function safeExcelText(value = "") {
+    const text = String(value);
+    return /^[=+@\-\t\r]/.test(text) ? "'" + text : text;
+}
+
 function getOrderAddress(order) {
     const address = order.address || {};
     return [
@@ -420,29 +425,29 @@ function exportFilteredOrders() {
     }
 
     const orderRows = filteredOrders.map(order => ({
-        "Order ID": order.orderId || order.id || "",
-        "Customer Name": order.customer?.name || order.customerName || "",
-        "Phone": order.customer?.phone || order.phone || "",
-        "Email": order.customer?.email || order.email || "",
-        "Products": getOrderProducts(order).map(item => item.name || "Unnamed product").join("; "),
+        "Order ID": safeExcelText(order.orderId || order.id || ""),
+        "Customer Name": safeExcelText(order.customer?.name || order.customerName || ""),
+        "Phone": safeExcelText(order.customer?.phone || order.phone || ""),
+        "Email": safeExcelText(order.customer?.email || order.email || ""),
+        "Products": safeExcelText(getOrderProducts(order).map(item => item.name || "Unnamed product").join("; ")),
         "Product Count": getOrderProducts(order).length,
         "Subtotal": Number(order.pricing?.subtotal ?? order.product?.price ?? order.totalAmount ?? 0),
         "Discount": Number(order.pricing?.discount ?? order.coupon?.discountAmount ?? 0),
         "Delivery Charge": order.pricing?.delivery ?? "",
         "Final Amount": getOrderDisplayAmount(order),
-        "Payment Method": order.paymentMethod || order.payment?.method || "",
-        "Order Status": order.orderStatus || "Pending",
-        "Delivery Date": order.deliveryDate || "",
-        "Order Date": order.orderDate || "",
-        "Address": getOrderAddress(order),
-        "Order Notes": order.notes || ""
+        "Payment Method": safeExcelText(order.paymentMethod || order.payment?.method || ""),
+        "Order Status": safeExcelText(order.orderStatus || "Pending"),
+        "Delivery Date": safeExcelText(order.deliveryDate || ""),
+        "Order Date": safeExcelText(order.orderDate || ""),
+        "Address": safeExcelText(getOrderAddress(order)),
+        "Order Notes": safeExcelText(order.notes || "")
     }));
 
     const itemRows = filteredOrders.flatMap(order =>
         getOrderProducts(order).map(item => ({
             "Order ID": order.orderId || order.id || "",
-            "Product ID": item.id || item.productId || "",
-            "Product": item.name || "",
+            "Product ID": safeExcelText(item.id || item.productId || ""),
+            "Product": safeExcelText(item.name || ""),
             "Quantity": Number(item.quantity || 1),
             "Unit Price": Number(item.price || 0),
             "Line Total": Number(item.price || 0) * Number(item.quantity || 1)
