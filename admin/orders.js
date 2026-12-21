@@ -59,6 +59,8 @@ const refreshButton = document.getElementById(
 
 );
 
+const exportExcelButton = document.getElementById("exportExcelBtn");
+
 const logoutButton = document.getElementById(
 
     "logoutBtn"
@@ -351,58 +353,100 @@ function renderOrders(ordersList){
                 FILTER ORDERS
 ===================================================== */
 
-function filterOrders(){
+function getFilteredOrders(){
 
-    const searchTerm = searchInput.value
-        .trim()
-        .toLowerCase();
-
-    const normalizedPhoneSearch = searchTerm.replace(/\s+/g, "");
+    const searchTerm = searchInput.value.trim().toLowerCase();
+    const normalizedPhoneSearch = searchTerm.replace(/\\s+/g, "");
     const selectedStatus = statusFilter.value;
 
-    const filteredOrders = orders.filter((order) => {
+    return orders.filter((order) => {
+        const orderId = String(order.orderId || order.id || "").toLowerCase();
+        const customerName = String(order.customer?.name || order.customerName || "").toLowerCase();
+        const phone = String(order.customer?.phone || order.phone || "")
+            .replace(/\\s+/g, "").toLowerCase();
+        const orderStatus = String(order.orderStatus || "Pending");
 
-        const orderId = String(
-            order.orderId || order.id || ""
-        ).toLowerCase();
-
-        const customerName = String(
-            order.customer?.name || order.customerName || ""
-        ).toLowerCase();
-
-        const phone = String(
-            order.customer?.phone || order.phone || ""
-        ).replace(/\s+/g, "").toLowerCase();
-
-        const orderStatus = String(
-            order.orderStatus || "Pending"
-        );
-
-
-        const matchesSearch =
-            orderId.includes(searchTerm) ||
+        const matchesSearch = orderId.includes(searchTerm) ||
             customerName.includes(searchTerm) ||
             phone.includes(normalizedPhoneSearch);
-
-
-        const matchesStatus =
-            selectedStatus === "All" ||
+        const matchesStatus = selectedStatus === "All" ||
             orderStatus === selectedStatus;
 
-
         return matchesSearch && matchesStatus;
-
     });
+}
 
-
-    renderOrders(filteredOrders);
-
+function filterOrders(){
+    renderOrders(getFilteredOrders());
 }
 
 
 /* =====================================================
-                SEARCH ORDERS
+                EXPORT FILTERED ORDERS TO EXCEL
 ===================================================== */
+
+function getOrderAddress(order) {
+    const address = order.address || {};
+    return [
+        address.line1,
+        address.line2,
+        address.city,
+        address.state,
+        address.pincode
+    ].filter(Boolean).join(", ");
+}
+
+function exportFilteredOrders() {
+    const XLSX = window.XLSX;
+
+    if (!XLSX) {
+        alert("Excel export library could not be loaded. Check your internet connection and refresh the page.");
+        return;
+    }
+
+    const filteredOrders = getFilteredOrders();
+
+    if (filteredOrders.length === 0) {
+        alert("There are no orders to export for the current search/filter.");
+        return;
+    }
+
+    const rows = filteredOrders.map((order) => ({
+        "Order ID": order.orderId || order.id || "",
+        "Customer Name": order.customer?.name || order.customerName || "",
+        "Phone": order.customer?.phone || order.phone || "",
+        "Email": order.customer?.email || order.email || "",
+        "Product": order.product?.name || "",
+        "Product Price": Number(order.product?.price || 0),
+        "Subtotal": Number(order.pricing?.subtotal ?? order.product?.price ?? order.totalAmount ?? 0),
+        "Discount": Number(order.pricing?.discount ?? order.coupon?.discountAmount ?? 0),
+        "Delivery Charge": order.pricing?.delivery ?? "",
+        "Final Amount": getOrderDisplayAmount(order),
+        "Payment Method": order.paymentMethod || order.payment?.method || "",
+        "Order Status": order.orderStatus || "Pending",
+        "Delivery Date": order.deliveryDate || "",
+        "Order Date": order.orderDate || "",
+        "Address": getOrderAddress(order),
+        "Order Notes": order.notes || ""
+    }));
+
+    const worksheet = XLSX.utils.json_to_sheet(rows);
+    worksheet["!cols"] = [
+        { wch: 20 }, { wch: 24 }, { wch: 16 }, { wch: 28 },
+        { wch: 30 }, { wch: 14 }, { wch: 14 }, { wch: 12 },
+        { wch: 16 }, { wch: 14 }, { wch: 18 }, { wch: 14 },
+        { wch: 16 }, { wch: 22 }, { wch: 45 }, { wch: 35 }
+    ];
+
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Orders");
+
+    const date = new Date().toISOString().slice(0, 10);
+    const status = statusFilter.value === "All" ? "all" : statusFilter.value.toLowerCase();
+    XLSX.writeFile(workbook, `ds-decoart-orders-${status}-${date}.xlsx`);
+}
+
+exportExcelButton.addEventListener("click", exportFilteredOrders);
 
 searchInput.addEventListener(
 
