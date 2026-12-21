@@ -36,3 +36,26 @@ export async function adminApi(path, { method = "GET", body } = {}) {
 
   return result;
 }
+
+
+export async function uploadAdminImage(file, folder = "products") {
+  if (!(file instanceof File) || !["image/jpeg","image/png","image/webp","image/gif"].includes(file.type) || file.size > 5 * 1024 * 1024) {
+    throw new Error("Choose a JPG, PNG, WEBP or GIF image smaller than 5 MB.");
+  }
+  const data = await new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(new Error("Could not read the selected image."));
+    reader.readAsDataURL(file);
+  });
+  const ext = ({ "image/jpeg":"jpg", "image/png":"png", "image/webp":"webp", "image/gif":"gif" })[file.type];
+  return adminApi("/.netlify/functions/admin-image", {
+    method: "POST",
+    body: { path: folder + "/" + crypto.randomUUID() + "." + ext, contentType: file.type, data }
+  });
+}
+
+export async function deleteAdminImage(path) {
+  if (!path) return;
+  return adminApi("/.netlify/functions/admin-image", { method: "DELETE", body: { path } });
+}
