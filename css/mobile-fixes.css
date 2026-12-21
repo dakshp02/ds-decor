@@ -45,3 +45,18 @@ a, button { touch-action: manipulation; }
   .section { padding-left: 14px; padding-right: 14px; }
   .contact-form-box, .contact-side, .checkout-form-box, .order-summary { padding: 18px 14px; }
 }
+/* Legacy pages (About, Contact, Checkout) have no hamburger control.
+   Keep their navigation visible and wrapping instead of hiding it on phones. */
+@media (max-width: 720px) {
+  .navbar:not(:has(.nav-toggle)) .nav-links {
+    display: flex;
+    position: static;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    width: 100%;
+    padding: 10px 0;
+    border: 0;
+  }
+  .navbar:not(:has(.nav-toggle)) .nav-links li { list-style: none; }
+}
