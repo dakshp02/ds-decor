@@ -514,6 +514,18 @@ productsTableBody.addEventListener(
             deleteButton.disabled = true;
 
             /* =====================================================
+                        DELETE FIRESTORE PRODUCT
+            ===================================================== */
+
+            await deleteDoc(
+                doc(
+                    db,
+                    "products",
+                    productId
+                )
+            );
+
+            /* =====================================================
                         DELETE PRODUCT IMAGE
             ===================================================== */
 
@@ -544,18 +556,6 @@ productsTableBody.addEventListener(
                 }
 
             }
-
-            /* =====================================================
-                        DELETE FIRESTORE PRODUCT
-            ===================================================== */
-
-            await deleteDoc(
-                doc(
-                    db,
-                    "products",
-                    productId
-                )
-            );
 
             alert(
                 "Product deleted successfully."
@@ -800,41 +800,6 @@ productForm.addEventListener(
                 imageUrl =
                     publicUrlData.publicUrl;
 
-                /* =====================================================
-                            DELETE OLD IMAGE
-                ===================================================== */
-
-                if(
-                    editMode &&
-                    currentProduct.image
-                ){
-
-                    const oldImagePath =
-                        getStoragePathFromUrl(
-                            currentProduct.image
-                        );
-
-                    if(oldImagePath){
-
-                        const {
-                            error: deleteError
-                        } = await supabase.storage
-                            .from("products")
-                            .remove([
-                                oldImagePath
-                            ]);
-
-                        if(deleteError){
-                            console.warn(
-                                "Old image could not be deleted:",
-                                deleteError
-                            );
-                        }
-
-                    }
-
-                }
-
             }
 
             /* =====================================================
@@ -902,6 +867,16 @@ productForm.addEventListener(
                     "Product added successfully."
                 );
 
+            }
+
+            if (selectedImage && editMode && currentProduct.image) {
+                const oldImagePath = getStoragePathFromUrl(currentProduct.image);
+                if (oldImagePath) {
+                    const { error: deleteError } = await supabase.storage
+                        .from("products")
+                        .remove([oldImagePath]);
+                    if (deleteError) console.warn("Old image could not be deleted:", deleteError);
+                }
             }
 
             /* =====================================================
