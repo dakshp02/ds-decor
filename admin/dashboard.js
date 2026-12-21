@@ -196,9 +196,3 @@ async function loadDashboardStats(){
 
 }
 
-
-console.log(
-
-    "Dashboard Ready"
-
-);
