@@ -1189,10 +1189,7 @@ couponForm.addEventListener(
             usageLimit:
                 limit,
 
-            active,
-
-            updatedAt:
-                serverTimestamp()
+            active
 
         };
 
