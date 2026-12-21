@@ -335,7 +335,7 @@
 
                         <div class="form-group">
 
-                            <label>
+                            <label for="contactName">
 
                                 Full Name
 
@@ -343,6 +343,9 @@
 
                             <input
                                 type="text"
+                                id="contactName"
+                                name="name"
+                                autocomplete="name"
                                 placeholder="Enter your name"
                                 required>
 
@@ -350,7 +353,7 @@
 
                         <div class="form-group">
 
-                            <label>
+                            <label for="contactPhone">
 
                                 Phone Number
 
@@ -358,6 +361,9 @@
 
                             <input
                                 type="tel"
+                                id="contactPhone"
+                                name="phone"
+                                autocomplete="tel"
                                 placeholder="+91 XXXXX XXXXX"
                                 required>
 
@@ -369,7 +375,7 @@
 
                         <div class="form-group">
 
-                            <label>
+                            <label for="contactEmail">
 
                                 Email Address
 
@@ -377,19 +383,22 @@
 
                             <input
                                 type="email"
+                                id="contactEmail"
+                                name="email"
+                                autocomplete="email"
                                 placeholder="you@example.com">
 
                         </div>
 
                         <div class="form-group">
 
-                            <label>
+                            <label for="contactOccasion">
 
                                 Occasion
 
                             </label>
 
-                            <select>
+                            <select id="contactOccasion" name="occasion">
 
                                 <option>
 
@@ -437,13 +446,13 @@
 
                         <div class="form-group">
 
-                            <label>
+                            <label for="contactBudget">
 
                                 Budget
 
                             </label>
 
-                            <select>
+                            <select id="contactBudget" name="budget">
 
                                 <option>
 
@@ -475,14 +484,16 @@
 
                         <div class="form-group">
 
-                            <label>
+                            <label for="contactDate">
 
                                 Required Date
 
                             </label>
 
                             <input
-                                type="date">
+                                type="date"
+                                id="contactDate"
+                                name="requiredDate">
 
                         </div>
 
@@ -490,7 +501,7 @@
 
                     <div class="form-group">
 
-                        <label>
+                        <label for="contactMessage">
 
                             Message
 
@@ -498,6 +509,8 @@
 
                         <textarea
                             rows="7"
+                            id="contactMessage"
+                            name="message"
                             placeholder="Tell us about your requirements..."></textarea>
 
                     </div>
@@ -890,6 +903,27 @@
 
     </footer>
 
+<script>
+        // Send contact enquiries to WhatsApp.
+        document.getElementById("contactForm").addEventListener("submit", function (event) {
+            event.preventDefault();
+            if (!this.reportValidity()) return;
+            const formData = new FormData(this);
+            const message = [
+                "Hello, I would like to make an inquiry with Ds Decoart.",
+                "",
+                "Name: " + formData.get("name"),
+                "Phone: " + formData.get("phone"),
+                "Email: " + (formData.get("email") || "Not provided"),
+                "Occasion: " + formData.get("occasion"),
+                "Budget: " + formData.get("budget"),
+                "Required date: " + (formData.get("requiredDate") || "Not specified"),
+                "Message: " + (formData.get("message") || "Not provided")
+            ].join("\n");
+            const whatsappUrl = "https://wa.me/919309454344?text=" + encodeURIComponent(message);
+            window.open(whatsappUrl, "_blank", "noopener,noreferrer");
+        });
+</script>
 </body>
 
 </html>    
