@@ -21,7 +21,7 @@ export async function requireAdmin(event) {
   const expectedUid = process.env.ADMIN_UID;
   if (!expectedUid) {
     console.error("ADMIN_UID is not configured.");
-    return { response: { statusCode: 500, body: "Server configuration error." } };
+    return { response: jsonResponse(500, { error: "Server configuration error." }) };
   }
 
   try {
