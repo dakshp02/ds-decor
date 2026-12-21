@@ -2,25 +2,7 @@
                 D'S DECOART ORDERS
 ===================================================== */
 
-import {
-
-    db
-
-} from "../js/firebase.js";
-
-import {
-
-    collection,
-
-    getDocs,
-
-    doc,
-
-    updateDoc,
-
-    deleteDoc
-
-} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+import { adminApi } from "./api.js";
 
 import {
 
