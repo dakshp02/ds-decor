@@ -1032,6 +1032,8 @@ async function submitOrder(
     };
 
 
+    let whatsappWindow = null;
+
     try {
 
         placeOrderButton.disabled =
@@ -1043,7 +1045,7 @@ async function submitOrder(
 
 
         // Open the WhatsApp tab during the user action to avoid popup blocking.
-        const whatsappWindow = window.open("about:blank", "_blank");
+        whatsappWindow = window.open("about:blank", "_blank");
 
         await saveOrder(
             orderData,
@@ -1058,6 +1060,9 @@ async function submitOrder(
             error
         );
 
+        if (whatsappWindow && !whatsappWindow.closed) {
+            whatsappWindow.close();
+        }
 
         alert(
             error.message ||
@@ -1206,6 +1211,11 @@ async function saveOrder(
                     throw new Error(
                         "This coupon has expired."
                     );
+                }
+
+                const currentMinimumOrder = Number(currentCoupon.minimumOrder || 0);
+                if (!Number.isFinite(currentMinimumOrder) || currentMinimumOrder < 0 || Number(orderData.pricing.subtotal || 0) < currentMinimumOrder) {
+                    throw new Error("The minimum order for this coupon has changed. Please review the coupon.");
                 }
 
                 const usageLimit =
