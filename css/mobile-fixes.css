@@ -162,12 +162,8 @@ a, button { touch-action: manipulation; }
 
 /* Webora profile card on the About page */
 .webora-profile-photo {
-  align-items: center;
-  aspect-ratio: 4 / 3;
-  background: linear-gradient(135deg, #f8dce7, #f1e8ed);
-  color: #8a5369;
-  display: flex;
-  justify-content: center;
+  background: #f1e8ed;
+  height: 225px;
   margin: -18px -20px 16px;
   overflow: hidden;
   position: relative;
@@ -178,7 +174,10 @@ a, button { touch-action: manipulation; }
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 35%;
+  object-position: center 42%;
+}
+@media (max-width: 380px) {
+  .webora-profile-photo { height: 210px; }
 }
 .webora-contact-details {
   display: grid;
