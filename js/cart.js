@@ -1,33 +1,67 @@
 const CART_KEY = "dsDecoartCart";
 let floatingCartCollapseTimer = null;
 
+function normalizeCart(cart) {
+  if (!Array.isArray(cart)) return [];
+  const normalized = new Map();
+
+  cart.forEach((item) => {
+    if (!item || typeof item !== "object" || !item.productId) return;
+    const price = Number(item.price);
+    const quantity = Number(item.quantity);
+    if (!Number.isFinite(price) || price < 0 || !Number.isFinite(quantity) || quantity < 1) return;
+
+    const productId = String(item.productId);
+    const safeQuantity = Math.min(99, Math.floor(quantity));
+    const existing = normalized.get(productId);
+    if (existing) {
+      existing.quantity = Math.min(99, existing.quantity + safeQuantity);
+      return;
+    }
+
+    normalized.set(productId, {
+      productId,
+      name: String(item.name || "Untitled Gift"),
+      category: String(item.category || "Customized Gift"),
+      image: String(item.image || ""),
+      price,
+      quantity: safeQuantity
+    });
+  });
+
+  return [...normalized.values()];
+}
+
 export function getCart() {
   try {
-    const cart = JSON.parse(localStorage.getItem(CART_KEY) || "[]");
-    return Array.isArray(cart) ? cart : [];
+    return normalizeCart(JSON.parse(localStorage.getItem(CART_KEY) || "[]"));
   } catch {
     return [];
   }
 }
 
 export function saveCart(cart) {
-  localStorage.setItem(CART_KEY, JSON.stringify(cart));
+  localStorage.setItem(CART_KEY, JSON.stringify(normalizeCart(cart)));
   updateCartCount();
 }
 
 export function addToCart(product, quantity = 1) {
   if (!product || !product.productId) return;
+  const price = Number(product.price);
+  const safeQuantity = Number(quantity);
+  if (!Number.isFinite(price) || price < 0 || !Number.isFinite(safeQuantity) || safeQuantity < 1) return;
+  quantity = Math.min(99, Math.floor(safeQuantity));
   const cart = getCart();
   const existing = cart.find((item) => item.productId === product.productId);
   if (existing) {
-    existing.quantity = Number(existing.quantity || 0) + quantity;
+    existing.quantity = Math.min(99, Number(existing.quantity || 0) + quantity);
   } else {
     cart.push({
       productId: product.productId,
       name: product.name || "Untitled Gift",
       category: product.category || "Customized Gift",
       image: product.image || "",
-      price: Number(product.price || 0),
+      price,
       quantity
     });
   }

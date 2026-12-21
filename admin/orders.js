@@ -59,6 +59,8 @@ const refreshButton = document.getElementById(
 
 );
 
+const exportExcelButton = document.getElementById("exportExcelBtn");
+
 const logoutButton = document.getElementById(
 
     "logoutBtn"
@@ -180,24 +182,6 @@ async function loadOrders(){
         );
 
 
-        console.log(
-
-            "Manage Orders - Firestore documents:",
-
-            orders
-
-        );
-
-
-        console.log(
-
-            "Manage Orders - Total:",
-
-            orders.length
-
-        );
-
-
         filterOrders();
 
 
@@ -264,8 +248,20 @@ function getOrderDisplayAmount(order) {
 }
 
 /* =====================================================
-                    RENDER ORDERS
+                    SAFE DISPLAY HELPERS
 ===================================================== */
+
+function escapeHtml(value = "") {
+    return String(value).replace(/[&<>"']/g, character => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    })[character]);
+}
+
+function getOrderProducts(order) {
+    if (Array.isArray(order.products) && order.products.length) return order.products;
+    if (order.product && typeof order.product === "object") return [order.product];
+    return [];
+}
 
 function renderOrders(ordersList){
 
@@ -289,15 +285,15 @@ function renderOrders(ordersList){
         row.innerHTML = `
 
             <td>
-                ${order.orderId || order.id}
+                ${escapeHtml(order.orderId || order.id)}
             </td>
 
             <td>
-                ${order.customer?.name || order.customerName || "-"}
+                ${escapeHtml(order.customer?.name || order.customerName || "-")}
             </td>
 
             <td>
-            ${order.customer?.phone || order.phone || "-"}
+            ${escapeHtml(order.customer?.phone || order.phone || "-")}
             </td>
 
             <td>
@@ -306,29 +302,27 @@ function renderOrders(ordersList){
 
             <td>
 
-                <span class="status-badge status-${(
-                    order.orderStatus || "Pending"
-                ).toLowerCase()}">
+                <span class="status-badge status-${(["Pending", "Confirmed", "Shipped", "Delivered", "Cancelled"].includes(order.orderStatus) ? order.orderStatus : "Pending").toLowerCase()}">
 
-                    ${order.orderStatus || "Pending"}
+                    ${escapeHtml(order.orderStatus || "Pending")}
 
                 </span>
 
             </td>
 
             <td>
-                ${order.deliveryDate || "-"}
+                ${escapeHtml(order.deliveryDate || "-")}
             </td>
 
             <td>
-                ${order.orderDate || "-"}
+                ${escapeHtml(order.orderDate || "-")}
             </td>
 
             <td>
 
                 <button
                     class="manage-btn"
-                    data-id="${order.id}"
+                    data-id="${escapeHtml(order.id)}"
                 >
 
                     <i class="fa-solid fa-eye"></i>
@@ -351,58 +345,121 @@ function renderOrders(ordersList){
                 FILTER ORDERS
 ===================================================== */
 
-function filterOrders(){
+function getFilteredOrders(){
 
-    const searchTerm = searchInput.value
-        .trim()
-        .toLowerCase();
-
-    const normalizedPhoneSearch = searchTerm.replace(/\s+/g, "");
+    const searchTerm = searchInput.value.trim().toLowerCase();
+    const normalizedPhoneSearch = searchTerm.replace(/\\s+/g, "");
     const selectedStatus = statusFilter.value;
 
-    const filteredOrders = orders.filter((order) => {
+    return orders.filter((order) => {
+        const orderId = String(order.orderId || order.id || "").toLowerCase();
+        const customerName = String(order.customer?.name || order.customerName || "").toLowerCase();
+        const phone = String(order.customer?.phone || order.phone || "")
+            .replace(/\\s+/g, "").toLowerCase();
+        const orderStatus = String(order.orderStatus || "Pending");
 
-        const orderId = String(
-            order.orderId || order.id || ""
-        ).toLowerCase();
-
-        const customerName = String(
-            order.customer?.name || order.customerName || ""
-        ).toLowerCase();
-
-        const phone = String(
-            order.customer?.phone || order.phone || ""
-        ).replace(/\s+/g, "").toLowerCase();
-
-        const orderStatus = String(
-            order.orderStatus || "Pending"
-        );
-
-
-        const matchesSearch =
-            orderId.includes(searchTerm) ||
+        const matchesSearch = orderId.includes(searchTerm) ||
             customerName.includes(searchTerm) ||
             phone.includes(normalizedPhoneSearch);
-
-
-        const matchesStatus =
-            selectedStatus === "All" ||
+        const matchesStatus = selectedStatus === "All" ||
             orderStatus === selectedStatus;
 
-
         return matchesSearch && matchesStatus;
-
     });
+}
 
-
-    renderOrders(filteredOrders);
-
+function filterOrders(){
+    renderOrders(getFilteredOrders());
 }
 
 
 /* =====================================================
-                SEARCH ORDERS
+                EXPORT FILTERED ORDERS TO EXCEL
 ===================================================== */
+
+function safeExcelText(value = "") {
+    const text = String(value);
+    return /^[=+@\-\t\r]/.test(text) ? "'" + text : text;
+}
+
+function getOrderAddress(order) {
+    const address = order.address || {};
+    return [
+        address.line1,
+        address.line2,
+        address.city,
+        address.state,
+        address.pincode
+    ].filter(Boolean).join(", ");
+}
+
+function exportFilteredOrders() {
+    const XLSX = window.XLSX;
+    if (!XLSX) {
+        alert("Excel export library could not be loaded. Check your internet connection and refresh the page.");
+        return;
+    }
+
+    const filteredOrders = getFilteredOrders();
+    if (!filteredOrders.length) {
+        alert("There are no orders to export for the current search/filter.");
+        return;
+    }
+
+    const orderRows = filteredOrders.map(order => ({
+        "Order ID": safeExcelText(order.orderId || order.id || ""),
+        "Customer Name": safeExcelText(order.customer?.name || order.customerName || ""),
+        "Phone": safeExcelText(order.customer?.phone || order.phone || ""),
+        "Email": safeExcelText(order.customer?.email || order.email || ""),
+        "Products": safeExcelText(getOrderProducts(order).map(item => item.name || "Unnamed product").join("; ")),
+        "Product Count": getOrderProducts(order).length,
+        "Subtotal": Number(order.pricing?.subtotal ?? order.product?.price ?? order.totalAmount ?? 0),
+        "Discount": Number(order.pricing?.discount ?? order.coupon?.discountAmount ?? 0),
+        "Delivery Charge": order.pricing?.delivery ?? "",
+        "Final Amount": getOrderDisplayAmount(order),
+        "Payment Method": safeExcelText(order.paymentMethod || order.payment?.method || ""),
+        "Order Status": safeExcelText(order.orderStatus || "Pending"),
+        "Delivery Date": safeExcelText(order.deliveryDate || ""),
+        "Order Date": safeExcelText(order.orderDate || ""),
+        "Address": safeExcelText(getOrderAddress(order)),
+        "Order Notes": safeExcelText(order.notes || "")
+    }));
+
+    const itemRows = filteredOrders.flatMap(order =>
+        getOrderProducts(order).map(item => ({
+            "Order ID": order.orderId || order.id || "",
+            "Product ID": safeExcelText(item.id || item.productId || ""),
+            "Product": safeExcelText(item.name || ""),
+            "Quantity": Number(item.quantity || 1),
+            "Unit Price": Number(item.price || 0),
+            "Line Total": Number(item.price || 0) * Number(item.quantity || 1)
+        }))
+    );
+
+    const workbook = XLSX.utils.book_new();
+    const ordersSheet = XLSX.utils.json_to_sheet(orderRows);
+    ordersSheet["!cols"] = [
+        { wch: 20 }, { wch: 24 }, { wch: 16 }, { wch: 28 },
+        { wch: 45 }, { wch: 14 }, { wch: 14 }, { wch: 12 },
+        { wch: 16 }, { wch: 14 }, { wch: 18 }, { wch: 14 },
+        { wch: 16 }, { wch: 22 }, { wch: 45 }, { wch: 35 }
+    ];
+    XLSX.utils.book_append_sheet(workbook, ordersSheet, "Orders");
+
+    if (itemRows.length) {
+        const itemsSheet = XLSX.utils.json_to_sheet(itemRows);
+        itemsSheet["!cols"] = [
+            { wch: 20 }, { wch: 24 }, { wch: 40 },
+            { wch: 12 }, { wch: 14 }, { wch: 14 }
+        ];
+        XLSX.utils.book_append_sheet(workbook, itemsSheet, "Order Items");
+    }
+
+    const date = new Date().toISOString().slice(0, 10);
+    const status = statusFilter.value === "All" ? "all" : statusFilter.value.toLowerCase();
+    XLSX.writeFile(workbook, `ds-decoart-orders-${status}-${date}.xlsx`);
+}
+exportExcelButton.addEventListener("click", exportFilteredOrders);
 
 searchInput.addEventListener(
 
@@ -534,7 +591,7 @@ function openOrderModal(orderId) {
 
             <label>Order ID</label>
 
-            <span>${order.orderId || order.id}</span>
+            <span>${escapeHtml(order.orderId || order.id)}</span>
 
         </div>
 
@@ -542,7 +599,7 @@ function openOrderModal(orderId) {
 
             <label>Customer</label>
 
-            <span>${order.customer?.name || order.customerName || "-"}</span>
+            <span>${escapeHtml(order.customer?.name || order.customerName || "-")}</span>
 
         </div>
 
@@ -550,7 +607,7 @@ function openOrderModal(orderId) {
 
             <label>Phone</label>
 
-            <span>${order.customer?.phone || order.phone || "-"}</span>
+            <span>${escapeHtml(order.customer?.phone || order.phone || "-")}</span>
 
         </div>
 
@@ -558,7 +615,7 @@ function openOrderModal(orderId) {
 
             <label>Email</label>
 
-            <span>${order.customer?.email || order.email || "-"}</span>
+            <span>${escapeHtml(order.customer?.email || order.email || "-")}</span>
 
         </div>
 
@@ -568,22 +625,22 @@ function openOrderModal(orderId) {
 
     <span>
 
-        ${order.address?.line1 || ""}
+        ${escapeHtml(order.address?.line1 || "")}
 
-        ${order.address?.line2 ? `<br>${order.address.line2}` : ""}
+        ${order.address?.line2 ? `<br>${escapeHtml(order.address.line2)}` : ""}
 
         <br>
 
-        ${order.address?.city || ""},
+        ${escapeHtml(order.address?.city || "")},
 
-        ${order.address?.state || ""}
+        ${escapeHtml(order.address?.state || "")}
 
         -
 
-        ${order.address?.pincode || ""}
+        ${escapeHtml(order.address?.pincode || "")}
 
         ${order.address?.instructions
-            ? `<br><strong>Instructions:</strong> ${order.address.instructions}`
+            ? `<br><strong>Instructions:</strong> ${escapeHtml(order.address.instructions)}`
             : ""
         }
 
@@ -595,7 +652,7 @@ function openOrderModal(orderId) {
 
             <label>Product</label>
 
-            <span>${order.product?.name || "-"}</span>
+            <span>${escapeHtml(getOrderProducts(order).map(item => item.name || "Unnamed product").join(", ") || "-")}</span>
 
         </div>
 
@@ -603,7 +660,7 @@ function openOrderModal(orderId) {
 
             <label>Order Notes</label>
 
-            <span>${order.notes || "-"}</span>
+            <span>${escapeHtml(order.notes || "-")}</span>
 
         </div>
 
@@ -611,7 +668,7 @@ function openOrderModal(orderId) {
 
             <label>Price</label>
 
-            <span>₹${Number(order.product?.price || 0).toLocaleString("en-IN")}</span>
+            <span>₹${getOrderProducts(order).reduce((sum, item) => sum + (Number(item.price) || 0) * (Number(item.quantity) || 1), 0).toLocaleString("en-IN")}</span>
 
         </div>
 
@@ -619,7 +676,7 @@ function openOrderModal(orderId) {
 
             <label>Delivery Date</label>
 
-            <span>${order.deliveryDate || "-"}</span>
+            <span>${escapeHtml(order.deliveryDate || "-")}</span>
 
         </div>
 
@@ -713,7 +770,10 @@ sendBillWhatsAppButton.addEventListener("click", () => {
     const delivery = Number(selectedOrder.pricing.delivery);
     const finalTotal = Number(selectedOrder.pricing.total);
     const customerName = selectedOrder.customer?.name || selectedOrder.customerName || "Customer";
-    const productName = selectedOrder.product?.name || "Your order";
+    const productLines = getOrderProducts(selectedOrder).map(item =>
+        `• ${item.name || "Product"} × ${Number(item.quantity || 1)} — ${formatCurrency(Number(item.price || 0) * Number(item.quantity || 1))}`
+    );
+    const productName = productLines.length ? productLines.join("\n") : (selectedOrder.product?.name || "Your order");
     const orderNumber = selectedOrder.orderId || selectedOrder.id;
 
     const message = [
@@ -723,7 +783,7 @@ sendBillWhatsAppButton.addEventListener("click", () => {
         "Thank you for placing your order with D's Decoart!",
         "",
         `Order ID: ${orderNumber}`,
-        `Product: ${productName}`,
+        `Products:\n${productName}`,
         "",
         "*BILL SUMMARY*",
         `Product subtotal: ${formatCurrency(subtotal)}`,
@@ -753,6 +813,12 @@ updateOrderButton.addEventListener(
 
             return;
 
+        }
+
+        const allowedStatuses = new Set(["Pending", "Confirmed", "Shipped", "Delivered", "Cancelled"]);
+        if (!allowedStatuses.has(updateStatus.value)) {
+            alert("Select a valid order status.");
+            return;
         }
 
         try {

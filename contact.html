@@ -45,6 +45,7 @@
     <link rel="stylesheet"
         href="css/responsive.css">
 
+    <link rel="stylesheet" href="css/mobile-fixes.css">
 </head>
 
 <body>
@@ -55,71 +56,20 @@
 
     <header class="site-header">
 
-        <nav class="navbar">
-
-            <a href="index.html"
-                class="brand">
-
-                <span class="brand-mark">
-
-                    D's
-
-                </span>
-
-                <span>
-
-                    D's Decoart
-
-                </span>
-
-            </a>
-
-            <ul class="nav-links">
-
-                <li>
-
-                    <a href="index.html">
-
-                        Home
-
-                    </a>
-
-                </li>
-
-                <li>
-
-                    <a href="products.html">
-
-                        Products
-
-                    </a>
-
-                </li>
-
-                <li>
-
-                    <a href="about.html">
-
-                        About
-
-                    </a>
-
-                </li>
-
-                <li>
-
-                    <a href="contact.html"
-                        aria-current="page">
-
-                        Contact
-
-                    </a>
-
-                </li>
-
-            </ul>
-
-        </nav>
+        <nav class="navbar" aria-label="Main navigation">
+  <a class="brand" href="index.html" aria-label="D's Decoart home"><span class="brand-mark">D's</span><span>D's Decoart</span></a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="products.html">Products</a></li>
+    <li><a href="special-products.html">Personalized Gifts</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="contact.html" aria-current="page">Contact</a></li>
+  </ul>
+  <div class="nav-utility">
+    <a class="nav-cart-link" href="cart.html" aria-label="Shopping cart">🛒 Cart <span class="cart-count" data-cart-count hidden>0</span></a>
+    <span class="powered-by">Website by <strong>Webora</strong></span>
+  </div>
+</nav>
 
     </header>
 
@@ -189,11 +139,13 @@
 
                 </p>
 
-                <a href="tel:+91XXXXXXXXXX">
+                <a href="tel:+919309454344">
 
-                    +91 XXXXX XXXXX
+                    +91 93094 54344
 
                 </a>
+
+                <p class="contact-person">Dhruva Nikam</p>
 
             </article>
 
@@ -220,7 +172,7 @@
 
                 </p>
 
-                <a href="#">
+                <a href="https://wa.me/919309454344" target="_blank" rel="noopener noreferrer">
 
                     Start Chat
 
@@ -251,9 +203,9 @@
 
                 </p>
 
-                <a href="mailto:info@dsdecor.in">
+                <a href="mailto:dsdecoart21@gmail.com">
 
-                    info@dsdecor.in
+                    dsdecoart21@gmail.com
 
                 </a>
 
@@ -283,9 +235,9 @@
 
                 </p>
 
-                <a href="#">
+                <a href="https://www.google.com/maps/search/?api=1&query=Kolhapur%2C%20Maharashtra%2C%20India" target="_blank" rel="noopener noreferrer">
 
-                    View Location
+                    View Kolhapur
 
                 </a>
 
@@ -333,7 +285,7 @@
 
                         <div class="form-group">
 
-                            <label>
+                            <label for="contactName">
 
                                 Full Name
 
@@ -341,6 +293,9 @@
 
                             <input
                                 type="text"
+                                id="contactName"
+                                name="name"
+                                autocomplete="name"
                                 placeholder="Enter your name"
                                 required>
 
@@ -348,7 +303,7 @@
 
                         <div class="form-group">
 
-                            <label>
+                            <label for="contactPhone">
 
                                 Phone Number
 
@@ -356,7 +311,10 @@
 
                             <input
                                 type="tel"
-                                placeholder="+91 XXXXX XXXXX"
+                                id="contactPhone"
+                                name="phone"
+                                autocomplete="tel"
+                                placeholder="Enter your phone number"
                                 required>
 
                         </div>
@@ -367,7 +325,7 @@
 
                         <div class="form-group">
 
-                            <label>
+                            <label for="contactEmail">
 
                                 Email Address
 
@@ -375,19 +333,22 @@
 
                             <input
                                 type="email"
+                                id="contactEmail"
+                                name="email"
+                                autocomplete="email"
                                 placeholder="you@example.com">
 
                         </div>
 
                         <div class="form-group">
 
-                            <label>
+                            <label for="contactOccasion">
 
                                 Occasion
 
                             </label>
 
-                            <select>
+                            <select id="contactOccasion" name="occasion">
 
                                 <option>
 
@@ -435,13 +396,13 @@
 
                         <div class="form-group">
 
-                            <label>
+                            <label for="contactBudget">
 
                                 Budget
 
                             </label>
 
-                            <select>
+                            <select id="contactBudget" name="budget">
 
                                 <option>
 
@@ -473,14 +434,16 @@
 
                         <div class="form-group">
 
-                            <label>
+                            <label for="contactDate">
 
                                 Required Date
 
                             </label>
 
                             <input
-                                type="date">
+                                type="date"
+                                id="contactDate"
+                                name="requiredDate">
 
                         </div>
 
@@ -488,7 +451,7 @@
 
                     <div class="form-group">
 
-                        <label>
+                        <label for="contactMessage">
 
                             Message
 
@@ -496,6 +459,8 @@
 
                         <textarea
                             rows="7"
+                            id="contactMessage"
+                            name="message"
                             placeholder="Tell us about your requirements..."></textarea>
 
                     </div>
@@ -516,43 +481,7 @@
 
             <div class="contact-side">
 
-                <div class="business-hours">
-
-                    <h3>
-
-                        Business Hours
-
-                    </h3>
-
-                    <ul>
-
-                        <li>
-
-                            <span>Monday - Friday</span>
-
-                            <strong>10:00 AM - 8:00 PM</strong>
-
-                        </li>
-
-                        <li>
-
-                            <span>Saturday</span>
-
-                            <strong>10:00 AM - 7:00 PM</strong>
-
-                        </li>
-
-                        <li>
-
-                            <span>Sunday</span>
-
-                            <strong>By Appointment</strong>
-
-                        </li>
-
-                    </ul>
-
-                </div>
+                <div class="business-hours"><h3>Contact &amp; Order Support</h3><p>Please message the shop on WhatsApp to confirm availability, delivery arrangements and response times.</p></div>
 
                 <div class="contact-note">
 
@@ -592,7 +521,9 @@
                     </p>
 
                     <a
-                        href="#"
+                        href="https://wa.me/919309454344"
+                        target="_blank"
+                        rel="noopener noreferrer"
                         class="btn btn-primary">
 
                         Chat on WhatsApp
@@ -712,9 +643,9 @@
 
                 <p>
 
-                    Secure online payment options will be available
-                    during checkout, along with other supported payment
-                    methods.
+                    Payment arrangements are confirmed directly with the shop
+                    after the order request. Online payment is not collected
+                    through this checkout page.
 
                 </p>
 
@@ -780,114 +711,36 @@
     ============================ -->
 
     <footer class="site-footer">
+  <div class="footer-grid">
+    <div><a class="brand footer-brand" href="index.html"><span class="brand-mark">D's</span><span>D's Decoart</span></a><p>Customized gifts, bouquets, hampers and decorations for special occasions.</p></div>
+    <div><h2>Quick Links</h2><a href="index.html">Home</a><a href="products.html">Products</a><a href="special-products.html">Personalized Gifts</a><a href="about.html">About</a><a href="contact.html">Contact</a></div>
+    <div><h2>Categories</h2><a href="products.html">Flower Bouquets</a><a href="products.html">Gift Hampers</a><a href="products.html">Customized Gifts</a><a href="special-products.html">Personalized Gifts</a></div>
+    <div><h2>Contact</h2><p>Kolhapur, Maharashtra</p><p>WhatsApp: +91 93094 54344</p><p>Email: dsdecoart21@gmail.com</p></div>
+  </div>
+  <p class="footer-bottom">&copy; 2026 D's Decoart. All rights reserved.</p>
+</footer>
 
-        <div class="footer-grid">
-
-            <div>
-
-                <a
-                    href="index.html"
-                    class="brand footer-brand">
-
-                    <span class="brand-mark">
-
-                        D's
-
-                    </span>
-
-                    <span>
-
-                        D's Decoart
-
-                    </span>
-
-                </a>
-
-                <p>
-
-                    Premium handcrafted gifts,
-                    bouquets, hampers and customized
-                    decorations for every special occasion.
-
-                </p>
-
-            </div>
-
-            <div>
-
-                <h2>
-
-                    Quick Links
-
-                </h2>
-
-                <a href="index.html">Home</a>
-
-                <a href="products.html">Products</a>
-
-                <a href="about.html">About</a>
-
-                <a href="contact.html">Contact</a>
-                <a href="admin/login.html" class ="admin-link">Admin Login</a>
-
-            </div>
-
-            <div>
-
-                <h2>
-
-                    Categories
-
-                </h2>
-
-                <a href="#">Bouquets</a>
-
-                <a href="#">Gift Hampers</a>
-
-                <a href="#">Customized Gifts</a>
-
-                <a href="#">Decorations</a>
-
-            </div>
-
-            <div>
-
-                <h2>
-
-                    Contact
-
-                </h2>
-
-                <p>
-
-                    📍 Kolhapur, Maharashtra
-
-                </p>
-
-                <p>
-
-                    📞 +91 XXXXX XXXXX
-
-                </p>
-
-                <p>
-
-                    ✉ info@dsdecor.in
-
-                </p>
-
-            </div>
-
-        </div>
-
-        <div class="footer-bottom">
-
-            © 2026 D's Decoart. All Rights Reserved.
-
-        </div>
-
-    </footer>
-
+<script>
+        // Send contact enquiries to WhatsApp.
+        document.getElementById("contactForm").addEventListener("submit", function (event) {
+            event.preventDefault();
+            if (!this.reportValidity()) return;
+            const formData = new FormData(this);
+            const message = [
+                "Hello, I would like to make an inquiry with Ds Decoart.",
+                "",
+                "Name: " + formData.get("name"),
+                "Phone: " + formData.get("phone"),
+                "Email: " + (formData.get("email") || "Not provided"),
+                "Occasion: " + formData.get("occasion"),
+                "Budget: " + formData.get("budget"),
+                "Required date: " + (formData.get("requiredDate") || "Not specified"),
+                "Message: " + (formData.get("message") || "Not provided")
+            ].join("\n");
+            const whatsappUrl = "https://wa.me/919309454344?text=" + encodeURIComponent(message);
+            window.location.href = whatsappUrl;
+        });
+</script>
 </body>
 
 </html>    

@@ -20,17 +20,17 @@
 
     <link rel="preconnect"
 
-        href="https\://fonts.googleapis.com">
+        href="https://fonts.googleapis.com">
 
     <link rel="preconnect"
 
-        href="https\://fonts.gstatic.com"
+        href="https://fonts.gstatic.com"
 
         crossorigin>
 
     <link
 
-        href="https\://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap"
 
         rel="stylesheet">
 
@@ -155,6 +155,7 @@
 
     </style>
 
+    <link rel="stylesheet" href="css/mobile-fixes.css">
 </head>
 
 <body>
@@ -167,77 +168,20 @@
 
     <header class="site-header">
 
-        <nav class="navbar">
-
-            <a
-
-                href="index.html"
-
-                class="brand">
-
-                <span class="brand-mark">
-
-                    D's
-
-                </span>
-
-                <span>
-
-                    D's Decoart
-
-                </span>
-
-            </a>
-
-            <ul class="nav-links">
-
-                <li>
-
-                    <a href="index.html">
-
-                        Home
-
-                    </a>
-
-                </li>
-
-                <li>
-
-                    <a href="products.html">
-
-                        Products
-
-                    </a>
-
-                </li>
-
-                <li>
-
-                    <a
-
-                        href="about.html"
-
-                        aria-current="page">
-
-                        About
-
-                    </a>
-
-                </li>
-
-                <li>
-
-                    <a href="contact.html">
-
-                        Contact
-
-                    </a>
-
-                </li>
-
-            </ul>
-
-        </nav>
+        <nav class="navbar" aria-label="Main navigation">
+  <a class="brand" href="index.html" aria-label="D's Decoart home"><span class="brand-mark">D's</span><span>D's Decoart</span></a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="products.html">Products</a></li>
+    <li><a href="special-products.html">Personalized Gifts</a></li>
+    <li><a href="about.html" aria-current="page">About</a></li>
+    <li><a href="contact.html">Contact</a></li>
+  </ul>
+  <div class="nav-utility">
+    <a class="nav-cart-link" href="cart.html" aria-label="Shopping cart">🛒 Cart <span class="cart-count" data-cart-count hidden>0</span></a>
+    <span class="powered-by">Website by <strong>Webora</strong></span>
+  </div>
+</nav>
 
     </header>
 
@@ -304,7 +248,7 @@
                 <div class="owner-image">
 
                     <img
-                        src="assets\images\WhatsApp Image 2026-12-20 at 21.51.04.jpeg"
+                        src="assets/images/WhatsApp Image 2026-12-20 at 21.51.04.jpeg"
                         alt="Dhruva Nikam">
 
                 </div>
@@ -321,6 +265,19 @@
 
                 </div>
 
+            </article>
+
+            <article class="webora-credit-card">
+                <div class="webora-profile-photo">
+                    <img src="assets/images/daksh-patil.jpeg" alt="Daksh Patil">
+                </div>
+                <p class="webora-credit-label">WEBSITE DESIGN &amp; DEVELOPMENT</p>
+                <h3>Daksh Patil</h3>
+                <p class="webora-company">Webora</p>
+                <div class="webora-contact-details">
+                    <a href="mailto:patildaksh588@gmail.com">patildaksh588@gmail.com</a>
+                    <a href="tel:+917757920588">+91 77579 20588</a>
+                </div>
             </article>
 
         </div>
@@ -546,13 +503,7 @@
 
                 <p>
 
-                    To become one of India's most trusted brands
-
-                    for customized gifting by combining creativity,
-
-                    quality craftsmanship and outstanding customer
-
-                    experiences.
+                    To create thoughtful customized gifts that help customers celebrate meaningful occasions with a personal touch.
 
                 </p>
 
@@ -850,17 +801,13 @@
 
                 <h3>
 
-                    Fast Delivery
+                    Delivery Arranged With Care
 
                 </h3>
 
                 <p>
 
-                    Timely delivery with careful
-
-                    packaging to ensure every gift
-
-                    reaches safely.
+                    Delivery availability and timing are confirmed with the customer based on the order and destination.
 
                 </p>
 
@@ -988,77 +935,7 @@
 
     ====================================================== -->
 
-    <section class="section about-stats-section">
-
-        <div class="about-stats">
-
-            <div class="stat-card">
-
-                <h2>
-
-                    500+
-
-                </h2>
-
-                <p>
-
-                    Happy Customers
-
-                </p>
-
-            </div>
-
-            <div class="stat-card">
-
-                <h2>
-
-                    1000+
-
-                </h2>
-
-                <p>
-
-                    Orders Delivered
-
-                </p>
-
-            </div>
-
-            <div class="stat-card">
-
-                <h2>
-
-                    100+
-
-                </h2>
-
-                <p>
-
-                    Unique Gift Designs
-
-                </p>
-
-            </div>
-
-            <div class="stat-card">
-
-                <h2>
-
-                    5★
-
-                </h2>
-
-                <p>
-
-                    Customer Satisfaction
-
-                </p>
-
-            </div>
-
-        </div>
-
-    </section>
+    <section class="section about-stats-section"><div class="section-heading"><p class="eyebrow">OUR APPROACH</p><h2>Thoughtful Gifting, Made Personal</h2><p>Explore customized creations and discuss your requirements with the shop before placing an order.</p></div></section>
 
     
 
@@ -1189,162 +1066,14 @@
     ====================================================== -->
 
     <footer class="site-footer">
-
-        <div class="footer-grid">
-
-            <div>
-
-                <a
-
-                    href="index.html"
-
-                    class="brand footer-brand">
-
-                    <span class="brand-mark">
-
-                        DS
-
-                    </span>
-
-                    <span>
-
-                        D's Decoart
-
-                    </span>
-
-                </a>
-
-                <p>
-
-                    Premium customized gifts,
-
-                    bouquets, hampers and
-
-                    decorations crafted for
-
-                    every special occasion.
-
-                </p>
-
-            </div>
-
-            <div>
-
-                <h2>
-
-                    Quick Links
-
-                </h2>
-
-                <a href="index.html">
-
-                    Home
-
-                </a>
-
-                <a href="products.html">
-
-                    Products
-
-                </a>
-
-                <a href="about.html">
-
-                    About
-
-                </a>
-
-                <a href="contact.html">
-
-                    Contact
-
-                </a>
-
-                <a
-
-                    href="admin/login.html"
-
-                    class="admin-link">
-
-                    Admin Login
-
-                </a>
-
-            </div>
-
-            <div>
-
-                <h2>
-
-                    Categories
-
-                </h2>
-
-                <a href="#">
-
-                    Bouquets
-
-                </a>
-
-                <a href="#">
-
-                    Gift Hampers
-
-                </a>
-
-                <a href="#">
-
-                    Customized Gifts
-
-                </a>
-
-                <a href="#">
-
-                    Decorations
-
-                </a>
-
-            </div>
-
-            <div>
-
-                <h2>
-
-                    Contact
-
-                </h2>
-
-                <p>
-
-                    📍 Kolhapur, Maharashtra
-
-                </p>
-
-                <p>
-
-                    📞 +91 93094 54344
-
-                </p>
-
-                <p>
-
-                    ✉ info@dsdecor.in
-
-                </p>
-
-            </div>
-
-        </div>
-
-        <div class="footer-bottom">
-
-            © 2026 D's Decoart.
-
-            All Rights Reserved.
-
-        </div>
-
-    </footer>
+  <div class="footer-grid">
+    <div><a class="brand footer-brand" href="index.html"><span class="brand-mark">D's</span><span>D's Decoart</span></a><p>Customized gifts, bouquets, hampers and decorations for special occasions.</p></div>
+    <div><h2>Quick Links</h2><a href="index.html">Home</a><a href="products.html">Products</a><a href="special-products.html">Personalized Gifts</a><a href="about.html">About</a><a href="contact.html">Contact</a></div>
+    <div><h2>Categories</h2><a href="products.html">Flower Bouquets</a><a href="products.html">Gift Hampers</a><a href="products.html">Customized Gifts</a><a href="special-products.html">Personalized Gifts</a></div>
+    <div><h2>Contact</h2><p>Kolhapur, Maharashtra</p><p>WhatsApp: +91 93094 54344</p><p>Email: dsdecoart21@gmail.com</p></div>
+  </div>
+  <p class="footer-bottom">&copy; 2026 D's Decoart. All rights reserved.</p>
+</footer>
 
 </body>
 

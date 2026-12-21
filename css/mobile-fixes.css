@@ -1,0 +1,196 @@
+/* Cross-page responsive and accessibility safeguards */
+* { box-sizing: border-box; }
+html { width: 100%; overflow-x: clip; }
+body { width: 100%; min-width: 320px; overflow-x: clip; }
+img, iframe, video { max-width: 100%; }
+img { height: auto; }
+button, input, select, textarea { max-width: 100%; font: inherit; }
+a, button { touch-action: manipulation; }
+:focus-visible { outline: 3px solid #9b2854; outline-offset: 3px; }
+.site-header { position: relative; z-index: 50; }
+.navbar { min-width: 0; }
+.nav-links a { overflow-wrap: anywhere; }
+.product-grid, .category-grid, .benefit-grid, .footer-grid, .contact-card-grid,
+.contact-layout, .checkout-layout, .about-story, .customer-promise { min-width: 0; }
+.product-card, .contact-card, .contact-form-box, .contact-side, .order-summary { min-width: 0; }
+.product-card img, .owner-image img { display: block; max-width: 100%; }
+.contact-form input, .contact-form select, .contact-form textarea,
+.checkout-form input, .checkout-form select, .checkout-form textarea { width: 100%; min-width: 0; }
+.map-box iframe, .map-box > iframe { display: block; width: 100%; max-width: 100%; border: 0; }
+@media (max-width: 768px) {
+  .navbar { flex-wrap: wrap; gap: 10px; }
+  .nav-links:not(.is-open) { max-width: 100%; }
+  .hero h1, .page-hero h1, .contact-hero h1, .about-hero h1 { font-size: clamp(2rem, 8vw, 2.8rem); overflow-wrap: anywhere; }
+  .section { padding-left: clamp(16px, 4vw, 24px); padding-right: clamp(16px, 4vw, 24px); }
+  .contact-card-grid, .contact-layout, .checkout-layout { grid-template-columns: minmax(0, 1fr); }
+  .contact-form-box, .contact-side, .checkout-form-box, .order-summary { width: 100%; padding: 22px 18px; }
+  .contact-form .form-row, .checkout-form .form-row { grid-template-columns: minmax(0, 1fr); }
+  .business-hours li { gap: 8px; flex-wrap: wrap; }
+  .cart-item { flex-wrap: wrap; }
+  .cart-item-controls { max-width: 100%; flex-wrap: wrap; }
+  .checkout-item { flex-wrap: wrap; }
+  .summary-row { gap: 10px; flex-wrap: wrap; }
+  .summary-row > :last-child { overflow-wrap: anywhere; }
+  .coupon-box { flex-wrap: wrap; }
+  .coupon-box input { min-width: 0; flex: 1 1 160px; }
+  .footer-grid { grid-template-columns: minmax(0, 1fr); }
+  .footer-grid > * { min-width: 0; overflow-wrap: anywhere; }
+  .map-box { width: 100%; overflow: hidden; }
+  .map-box iframe { min-height: 280px; }
+  .btn, button { min-height: 44px; }
+}
+@media (max-width: 380px) {
+  .navbar { padding-left: 12px; padding-right: 12px; }
+  .brand { font-size: .95rem; }
+  .section { padding-left: 14px; padding-right: 14px; }
+  .contact-form-box, .contact-side, .checkout-form-box, .order-summary { padding: 18px 14px; }
+}
+/* Legacy pages (About, Contact, Checkout) have no hamburger control.
+   Keep their navigation visible and wrapping instead of hiding it on phones. */
+@media (max-width: 768px) {
+  .navbar:not(:has(.nav-toggle)) .nav-links {
+    display: flex;
+    position: static;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    width: 100%;
+    padding: 10px 0;
+    border: 0;
+  }
+  .navbar:not(:has(.nav-toggle)) .nav-links li { list-style: none; }
+}
+
+
+/* Navigation utility and Webora attribution */
+.nav-utility {
+  align-items: center;
+  display: flex;
+  flex: 0 0 auto;
+  gap: 12px;
+}
+.powered-by {
+  color: var(--color-muted, #6f6f6f);
+  font-size: .68rem;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.powered-by strong {
+  color: var(--color-pink, #e91e63);
+  font-weight: 800;
+}
+.webora-credit-card {
+  width: 100%;
+  max-width: 300px;
+  margin-top: 18px;
+  padding: 18px 20px;
+  border: 1px solid var(--color-border);
+  border-radius: 18px;
+  background: #fff7fa;
+  text-align: center;
+}
+.webora-credit-label {
+  margin: 0 0 8px;
+  color: var(--color-muted);
+  font-size: .65rem;
+  font-weight: 800;
+  letter-spacing: .08em;
+}
+.webora-credit-card h3 {
+  margin: 0 0 3px;
+  font-size: 1.15rem;
+}
+.webora-company {
+  margin: 0;
+  color: var(--color-pink);
+  font-size: .95rem;
+  font-weight: 800;
+}
+@media (max-width: 768px) {
+  .navbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px 10px;
+    min-height: 0;
+    padding: 10px 14px;
+  }
+  .navbar > .brand {
+    grid-column: 1;
+    grid-row: 1;
+    min-width: 0;
+  }
+  .nav-utility {
+    grid-column: 2;
+    grid-row: 1;
+    gap: 8px;
+  }
+  .nav-cart-link {
+    white-space: nowrap;
+    flex: 0 0 auto;
+  }
+  .powered-by {
+    max-width: 70px;
+    white-space: normal;
+    text-align: left;
+  }
+  .navbar .nav-links {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    gap: 18px;
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    padding: 8px 2px 5px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    white-space: nowrap;
+    scrollbar-width: none;
+  }
+  .navbar .nav-links::-webkit-scrollbar { display: none; }
+  .navbar .nav-links li { flex: 0 0 auto; }
+}
+@media (max-width: 380px) {
+  .nav-utility { gap: 6px; }
+  .powered-by { font-size: .6rem; max-width: 58px; }
+  .nav-cart-link { padding: 9px 12px; }
+  .webora-credit-card { max-width: 100%; }
+}
+
+
+/* Webora profile card on the About page */
+.webora-profile-photo {
+  background: #f1e8ed;
+  height: 225px;
+  margin: -18px -20px 16px;
+  overflow: hidden;
+  position: relative;
+  width: calc(100% + 40px);
+}
+.webora-profile-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 42%;
+}
+@media (max-width: 380px) {
+  .webora-profile-photo { height: 210px; }
+}
+.webora-contact-details {
+  display: grid;
+  gap: 7px;
+  margin-top: 12px;
+}
+.webora-contact-details a {
+  color: var(--color-muted);
+  font-size: .78rem;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+.webora-contact-details a:hover {
+  color: var(--color-pink);
+  text-decoration: underline;
+}

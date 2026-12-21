@@ -228,6 +228,21 @@ async function loadProducts(){
                 RENDER PRODUCTS
 ===================================================== */
 
+function escapeHtml(value = "") {
+    return String(value).replace(/[&<>"']/g, character => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    })[character]);
+}
+
+function safeImageUrl(value) {
+    try {
+        const url = new URL(String(value || ""), window.location.href);
+        return ["https:", "http:"].includes(url.protocol) ? url.href : "../assets/placeholder.png";
+    } catch {
+        return "../assets/placeholder.png";
+    }
+}
+
 function renderProducts(productsList){
 
     productsTableBody.innerHTML = "";
@@ -258,23 +273,23 @@ function renderProducts(productsList){
                 <td>
 
                     <img
-                        src="${product.image || '../assets/placeholder.png'}"
+                        src="${escapeHtml(safeImageUrl(product.image))}"
                         class="product-image"
-                        alt="${product.name}"
+                        alt="${escapeHtml(product.name || "Product")}"
                     >
 
                 </td>
 
                 <td>
-                    ${product.name}
+                    ${escapeHtml(product.name || "")}
                 </td>
 
                 <td>
-                    ${product.category}
+                    ${escapeHtml(product.category || "")}
                 </td>
 
                 <td>
-                    ₹${Number(product.price).toLocaleString("en-IN")}
+                    ₹${(Number.isFinite(Number(product.price)) ? Number(product.price).toLocaleString("en-IN") : "—")}
                 </td>
 
                 <td>
@@ -293,7 +308,7 @@ function renderProducts(productsList){
 
     <button
         class="edit-btn"
-        data-id="${product.id}"
+        data-id="${escapeHtml(product.id)}"
         type="button"
         aria-label="Edit product">
 
@@ -320,7 +335,7 @@ function renderProducts(productsList){
 
     <button
         class="delete-btn"
-        data-id="${product.id}"
+        data-id="${escapeHtml(product.id)}"
         type="button"
         aria-label="Delete product">
 
@@ -499,6 +514,18 @@ productsTableBody.addEventListener(
             deleteButton.disabled = true;
 
             /* =====================================================
+                        DELETE FIRESTORE PRODUCT
+            ===================================================== */
+
+            await deleteDoc(
+                doc(
+                    db,
+                    "products",
+                    productId
+                )
+            );
+
+            /* =====================================================
                         DELETE PRODUCT IMAGE
             ===================================================== */
 
@@ -529,18 +556,6 @@ productsTableBody.addEventListener(
                 }
 
             }
-
-            /* =====================================================
-                        DELETE FIRESTORE PRODUCT
-            ===================================================== */
-
-            await deleteDoc(
-                doc(
-                    db,
-                    "products",
-                    productId
-                )
-            );
 
             alert(
                 "Product deleted successfully."
@@ -638,6 +653,13 @@ productImage.addEventListener(
 
         }
 
+        if (!file.type.startsWith("image/") || file.size > 5 * 1024 * 1024) {
+            alert("Choose an image file smaller than 5 MB.");
+            productImage.value = "";
+            selectedImage = null;
+            return;
+        }
+
         selectedImage = file;
 
         const reader = new FileReader();
@@ -687,12 +709,14 @@ productForm.addEventListener(
             return;
         }
 
-        if(!Number.isFinite(price) || price < 0){
+        if(!Number.isFinite(price) || price < 0 || productPrice.value.trim() === ""){
             alert(
                 "Please enter a valid product price."
             );
             return;
         }
+
+        let uploadedImagePath = null;
 
         try{
 
@@ -766,6 +790,7 @@ productForm.addEventListener(
                 if(uploadError){
                     throw uploadError;
                 }
+                uploadedImagePath = filePath;
 
                 const {
                     data: publicUrlData
@@ -777,41 +802,6 @@ productForm.addEventListener(
 
                 imageUrl =
                     publicUrlData.publicUrl;
-
-                /* =====================================================
-                            DELETE OLD IMAGE
-                ===================================================== */
-
-                if(
-                    editMode &&
-                    currentProduct.image
-                ){
-
-                    const oldImagePath =
-                        getStoragePathFromUrl(
-                            currentProduct.image
-                        );
-
-                    if(oldImagePath){
-
-                        const {
-                            error: deleteError
-                        } = await supabase.storage
-                            .from("products")
-                            .remove([
-                                oldImagePath
-                            ]);
-
-                        if(deleteError){
-                            console.warn(
-                                "Old image could not be deleted:",
-                                deleteError
-                            );
-                        }
-
-                    }
-
-                }
 
             }
 
@@ -882,6 +872,18 @@ productForm.addEventListener(
 
             }
 
+            uploadedImagePath = null;
+
+            if (selectedImage && editMode && currentProduct.image) {
+                const oldImagePath = getStoragePathFromUrl(currentProduct.image);
+                if (oldImagePath) {
+                    const { error: deleteError } = await supabase.storage
+                        .from("products")
+                        .remove([oldImagePath]);
+                    if (deleteError) console.warn("Old image could not be deleted:", deleteError);
+                }
+            }
+
             /* =====================================================
                         RESET FORM
             ===================================================== */
@@ -913,6 +915,15 @@ productForm.addEventListener(
         }
 
         catch(error){
+
+            if (uploadedImagePath) {
+                const { error: cleanupError } = await supabase.storage
+                    .from("products")
+                    .remove([uploadedImagePath]);
+                if (cleanupError) {
+                    console.warn("Failed to clean up unused product image:", cleanupError);
+                }
+            }
 
             console.error(
                 "Error saving product:",

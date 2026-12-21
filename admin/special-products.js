@@ -36,6 +36,17 @@ function escapeHtml(value = "") {
     })[character]);
 }
 
+function safeImageUrl(value) {
+    try {
+        const url = new URL(String(value || ""), window.location.href);
+        return ["https:", "http:"].includes(url.protocol)
+            ? url.href
+            : "../assets/placeholder.png";
+    } catch {
+        return "../assets/placeholder.png";
+    }
+}
+
 function storagePathFromUrl(url = "") {
     const marker = "/storage/v1/object/public/products/";
     const position = url.indexOf(marker);
@@ -102,7 +113,7 @@ function renderProducts() {
         const row = document.createElement("tr");
         const visible = product.active === true;
         row.innerHTML = `
-            <td><img class="product-image" src="${escapeHtml(product.image || "../assets/placeholder.png")}" alt="${escapeHtml(product.name || "Special product")}"></td>
+            <td><img class="product-image" src="${escapeHtml(safeImageUrl(product.image))}" alt="${escapeHtml(product.name || "Special product")}"></td>
             <td><strong>${escapeHtml(product.name || "")}</strong></td>
             <td class="description-cell">${escapeHtml(product.description || "—")}</td>
             <td><span class="status-badge ${visible ? "" : "hidden-status"}">${visible ? "Visible" : "Hidden"}</span></td>
@@ -138,7 +149,7 @@ tableBody.addEventListener("click", event => {
     nameInput.value = product.name || "";
     descriptionInput.value = product.description || "";
     activeInput.value = product.active === true ? "true" : "false";
-    imagePreview.src = product.image || "../assets/placeholder.png";
+    imagePreview.src = safeImageUrl(product.image);
     modal.classList.remove("hidden");
 });
 
@@ -185,6 +196,7 @@ form.addEventListener("submit", async event => {
     saveButton.disabled = true;
     saveButton.textContent = editingId ? "Updating..." : "Saving...";
 
+    let uploadedImagePath = null;
     try {
         const existing = editingId
             ? specialProducts.find(item => item.id === editingId)
@@ -205,6 +217,7 @@ form.addEventListener("submit", async event => {
                     contentType: selectedImage.type
                 });
             if (uploadError) throw uploadError;
+            uploadedImagePath = filePath;
 
             imageUrl = supabase.storage.from("products").getPublicUrl(filePath).data.publicUrl;
         }
@@ -224,6 +237,8 @@ form.addEventListener("submit", async event => {
             await addDoc(collection(db, "specialProducts"), productData);
         }
 
+        uploadedImagePath = null;
+
         if (selectedImage && existing?.image) {
             const oldPath = storagePathFromUrl(existing.image);
             if (oldPath) {
@@ -236,6 +251,14 @@ form.addEventListener("submit", async event => {
         closeModal();
         await loadSpecialProducts();
     } catch (error) {
+        if (uploadedImagePath) {
+            const { error: cleanupError } = await supabase.storage
+                .from("products")
+                .remove([uploadedImagePath]);
+            if (cleanupError) {
+                console.warn("Failed to clean up unused special product image:", cleanupError);
+            }
+        }
         console.error("Error saving special product:", error);
         alert("Unable to save the special product. Please check the connection and try again.");
     } finally {

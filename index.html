@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="D's Decoart creates premium customized gifts, bouquets, hampers, and gift boxes for customers across India."
+      content="D's Decoart creates premium customized gifts, bouquets, hampers, and gift boxes with delivery availability confirmed for each order."
     />
     <title>D's Decoart | Premium Customized Gifts</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -16,41 +16,30 @@
     />
     <link rel="stylesheet" href="css/style.css" />
     <link rel="stylesheet" href="css/responsive.css" />
-  </head>
+      <link rel="stylesheet" href="css/mobile-fixes.css">
+</head>
   <body>
     <header class="site-header">
       <nav class="navbar" aria-label="Main navigation">
-        <a class="brand" href="index.html" aria-label="D's Decoart home">
-          <span class="brand-mark">D's</span>
-          <span>D's Decoart</span>
-        </a>
-
-        <button
-          class="nav-toggle"
-          type="button"
-          aria-label="Open navigation menu"
-          aria-expanded="false"
-          aria-controls="navLinks"
-        >
-          <span></span>
-          <span></span>
-          <span></span>
-        </button>
-
-        <div class="nav-links" id="navLinks">
-          <a href="index.html" aria-current="page">Home</a>
-          <a href="products.html">Products</a>
-          <a href="special-products.html">Personalized Gifts</a>
-          <a href="about.html">About</a>
-          <a href="contact.html">Contact</a>
-        </div>
-      </nav>
+  <a class="brand" href="index.html" aria-label="D's Decoart home"><span class="brand-mark">D's</span><span>D's Decoart</span></a>
+  <ul class="nav-links">
+    <li><a href="index.html" aria-current="page">Home</a></li>
+    <li><a href="products.html">Products</a></li>
+    <li><a href="special-products.html">Personalized Gifts</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="contact.html">Contact</a></li>
+  </ul>
+  <div class="nav-utility">
+    <a class="nav-cart-link" href="cart.html" aria-label="Shopping cart">🛒 Cart <span class="cart-count" data-cart-count hidden>0</span></a>
+    <span class="powered-by">Website by <strong>Webora</strong></span>
+  </div>
+</nav>
     </header>
 
     <main>
       <section class="hero premium-hero">
         <div class="hero-content">
-          <p class="eyebrow">Customized gifts across India</p>
+          <p class="eyebrow">Customized gifts for special occasions</p>
           <h1>Premium gifts crafted for unforgettable moments.</h1>
           <p class="hero-copy">
             Discover elegant bouquets, hampers, gift boxes, and personalized
@@ -63,12 +52,12 @@
           </div>
           <div class="hero-stats" aria-label="D's Decoart highlights">
             <div>
-              <strong>500+</strong>
-              <span>Gift moments</span>
+              <strong>Personal</strong>
+              <span>Thoughtful gifting</span>
             </div>
             <div>
-              <strong>8+</strong>
-              <span>Gift categories</span>
+              <strong>Custom</strong>
+              <span>Made for your occasion</span>
             </div>
             <div>
               <strong>India</strong>
@@ -107,7 +96,7 @@
         <article>
           <span>03</span>
           <h2>Easy ordering</h2>
-          <p>A simple online flow built for secure checkout in Milestone 3.</p>
+          <p>Browse products, add them to your cart and submit your order online.</p>
         </article>
       </section>
 
@@ -121,13 +110,13 @@
         </div>
 
         <div class="category-grid visual-grid">
-          <a class="category-card flower-card" href="products.html?category=Flower%20Bouquets">
+          <a class="category-card flower-card" href="products.html">
             <span>Flower Bouquets</span>
           </a>
           <a class="category-card chocolate-card" href="products.html?category=Chocolate%20Bouquets">
             <span>Chocolate Bouquets</span>
           </a>
-          <a class="category-card hamper-card" href="products.html?category=Gift%20Hampers">
+          <a class="category-card hamper-card" href="products.html">
             <span>Gift Hampers</span>
           </a>
           <a class="category-card custom-card" href="special-products.html">
@@ -213,7 +202,7 @@
           </article>
           <article class="benefit-card">
             <h3>Easy Online Buying</h3>
-            <p>The website is being built for simple browsing, checkout, and secure payments.</p>
+            <p>Browse the collection and submit an order request through checkout. Delivery and payment details are confirmed directly.</p>
           </article>
           <article class="benefit-card">
             <h3>Occasion Ready</h3>
@@ -222,38 +211,12 @@
         </div>
       </section>
 
-      <section class="section testimonials-section" aria-labelledby="testimonialTitle">
-        <div class="section-heading">
-          <p class="eyebrow">Customer love</p>
-          <h2 id="testimonialTitle">What customers say</h2>
-        </div>
-
-        <div class="testimonial-grid">
-          <article class="testimonial-card">
-            <p>"The bouquet looked premium and was packed beautifully. Perfect for a birthday surprise."</p>
-            <strong>Ananya R.</strong>
-          </article>
-          <article class="testimonial-card">
-            <p>"Loved the customization. The final hamper felt personal, elegant, and gift-ready."</p>
-            <strong>Priya M.</strong>
-          </article>
-          <article class="testimonial-card">
-            <p>"Great collection for festivals. The presentation made the gift feel very special."</p>
-            <strong>Rohan S.</strong>
-          </article>
-        </div>
-      </section>
-
-      <section class="newsletter-section" aria-labelledby="newsletterTitle">
+      <section class="section newsletter-section" aria-labelledby="newsletterTitle">
         <div>
-          <p class="eyebrow">Stay inspired</p>
-          <h2 id="newsletterTitle">Get gifting ideas for upcoming occasions.</h2>
+          <p class="eyebrow">Need help choosing?</p>
+          <h2 id="newsletterTitle">Tell us about the occasion and we'll help you find a gift.</h2>
         </div>
-        <form class="newsletter-form">
-          <label class="sr-only" for="newsletterEmail">Email address</label>
-          <input id="newsletterEmail" type="email" placeholder="Enter your email" />
-          <button class="btn btn-primary" type="submit">Subscribe</button>
-        </form>
+        <a class="btn btn-primary" href="contact.html">Contact D's Decoart</a>
       </section>
 
       <section class="cta-section">
@@ -266,38 +229,14 @@
     </main>
 
     <footer class="site-footer">
-      <div class="footer-grid">
-        <div>
-          <a class="brand footer-brand" href="index.html">
-            <span class="brand-mark">D's</span>
-            <span>D's Decoart</span>
-          </a>
-          <p>Premium customized gifts, bouquets, and hampers for customers across India.</p>
-        </div>
-        <div>
-          <h2>Quick Links</h2>
-          <a href="index.html">Home</a>
-          <a href="products.html">Products</a>
-          <a href="special-products.html">Personalized Gifts</a>
-          <a href="about.html">About</a>
-          <a href="contact.html">Contact</a>
-          <a href="admin/login.html" class ="admin-link">Admin Login</a>
-        </div>
-        <div>
-          <h2>Categories</h2>
-          <a href="products.html?category=Flower%20Bouquets">Flower Bouquets</a>
-          <a href="products.html?category=Gift%20Hampers">Gift Hampers</a>
-          <a href="special-products.html">Personalized Gifts</a>
-        </div>
-        <div>
-          <h2>Contact</h2>
-          <p>WhatsApp: +91 98765 43210</p>
-          <p>Email: hello@dsdecor.example</p>
-          <p>India-wide gifting support</p>
-        </div>
-      </div>
-      <p class="footer-bottom">&copy; 2026 D's Decoart. All rights reserved.</p>
-    </footer>
+  <div class="footer-grid">
+    <div><a class="brand footer-brand" href="index.html"><span class="brand-mark">D's</span><span>D's Decoart</span></a><p>Customized gifts, bouquets, hampers and decorations for special occasions.</p></div>
+    <div><h2>Quick Links</h2><a href="index.html">Home</a><a href="products.html">Products</a><a href="special-products.html">Personalized Gifts</a><a href="about.html">About</a><a href="contact.html">Contact</a></div>
+    <div><h2>Categories</h2><a href="products.html">Flower Bouquets</a><a href="products.html">Gift Hampers</a><a href="products.html">Customized Gifts</a><a href="special-products.html">Personalized Gifts</a></div>
+    <div><h2>Contact</h2><p>Kolhapur, Maharashtra</p><p>WhatsApp: +91 93094 54344</p><p>Email: dsdecoart21@gmail.com</p></div>
+  </div>
+  <p class="footer-bottom">&copy; 2026 D's Decoart. All rights reserved.</p>
+</footer>
 
     <script type="module" src="js/app.js"></script>
   </body>

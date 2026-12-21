@@ -88,10 +88,20 @@ async function initializeCheckout() {
             const cartProducts = await Promise.all(savedCart.map(async (item) => {
                 const product = await getProduct(item.productId);
                 if (!product || product.available === false) return null;
-                return { ...product, quantity: Math.max(1, Number(item.quantity) || 1) };
+                const quantity = Number(item.quantity);
+                if (!Number.isInteger(quantity) || quantity < 1 || quantity > 99) return null;
+                return { ...product, quantity };
             }));
 
-            currentProducts = cartProducts.filter(Boolean);
+            if (cartProducts.some((product) => !product)) {
+                renderEmptyState(
+                    "Cart needs review.",
+                    "One or more items are unavailable or have invalid cart details. Return to your cart, remove or update those items, and try again."
+                );
+                return;
+            }
+
+            currentProducts = cartProducts;
             if (!currentProducts.length) {
                 renderEmptyState("Products unavailable.", "The items in your cart are no longer available.");
                 return;
@@ -161,20 +171,20 @@ async function getProduct(
 
 
     if (!snapshot.exists()) {
-
         return null;
-
     }
 
-
-    return {
-
-        productId:
-            snapshot.id,
-
+    const product = {
+        productId: snapshot.id,
         ...snapshot.data()
-
     };
+    const price = Number(product.price);
+
+    if (!Number.isFinite(price) || price < 0) {
+        return null;
+    }
+
+    return { ...product, price };
 
 }
 
@@ -539,6 +549,26 @@ function validateCoupon(
     }
 
 
+    const discountValue = Number(coupon.discountValue);
+    const minimumOrderValue = Number(coupon.minimumOrder || 0);
+    const maximumDiscountValue = Number(coupon.maximumDiscount || 0);
+
+    if (
+        !["percentage", "fixed"].includes(coupon.discountType) ||
+        !Number.isFinite(discountValue) ||
+        discountValue <= 0 ||
+        (coupon.discountType === "percentage" && discountValue > 100) ||
+        !Number.isFinite(minimumOrderValue) ||
+        minimumOrderValue < 0 ||
+        !Number.isFinite(maximumDiscountValue) ||
+        maximumDiscountValue < 0
+    ) {
+        return {
+            valid: false,
+            message: "This coupon has invalid discount settings. Please contact the shop."
+        };
+    }
+
     const usageLimit =
         Number(
             coupon.usageLimit || 0
@@ -550,6 +580,17 @@ function validateCoupon(
             coupon.usageCount || 0
         );
 
+    if (
+        !Number.isFinite(usageLimit) ||
+        usageLimit < 0 ||
+        !Number.isFinite(usageCount) ||
+        usageCount < 0
+    ) {
+        return {
+            valid: false,
+            message: "This coupon has invalid usage settings. Please contact the shop."
+        };
+    }
 
     if (
         usageLimit > 0 &&
@@ -608,6 +649,10 @@ function validateCoupon(
 function calculateDiscount(
     coupon
 ) {
+    return calculateDiscountForSubtotal(coupon, subtotal);
+}
+
+function calculateDiscountForSubtotal(coupon, orderSubtotal) {
 
     const value =
         Number(
@@ -624,7 +669,7 @@ function calculateDiscount(
     ) {
 
         discount =
-            subtotal *
+            orderSubtotal *
             (value / 100);
 
 
@@ -660,7 +705,7 @@ function calculateDiscount(
             0,
             discount
         ),
-        subtotal
+        orderSubtotal
     );
 
 }
@@ -836,6 +881,12 @@ async function submitOrder(
             .querySelector("#deliveryDate")
             .value;
 
+    if (deliveryDate && deliveryDate < getTodayDate()) {
+        alert("Please choose today or a future delivery date.");
+        document.querySelector("#deliveryDate").focus();
+        return;
+    }
+
 
     /* =====================================================
                     VALIDATE CUSTOMER
@@ -998,6 +1049,8 @@ async function submitOrder(
     };
 
 
+    let whatsappWindow = null;
+
     try {
 
         placeOrderButton.disabled =
@@ -1009,7 +1062,7 @@ async function submitOrder(
 
 
         // Open the WhatsApp tab during the user action to avoid popup blocking.
-        const whatsappWindow = window.open("about:blank", "_blank");
+        whatsappWindow = window.open("about:blank", "_blank");
 
         await saveOrder(
             orderData,
@@ -1024,6 +1077,9 @@ async function submitOrder(
             error
         );
 
+        if (whatsappWindow && !whatsappWindow.closed) {
+            whatsappWindow.close();
+        }
 
         alert(
             error.message ||
@@ -1077,6 +1133,7 @@ async function validateOrderProducts(transaction, orderData) {
 
         if (
             !Number.isFinite(latestPrice) ||
+            latestPrice < 0 ||
             latestPrice !== Number(orderedProduct.price)
         ) {
             throw new Error(
@@ -1146,6 +1203,10 @@ async function saveOrder(
                 const today =
                     getTodayDate();
 
+                if (String(currentCoupon.code || "").trim().toUpperCase() !== String(orderData.coupon.code || "").trim().toUpperCase()) {
+                    throw new Error("This coupon has changed. Please apply it again.");
+                }
+
                 if (currentCoupon.active === false) {
                     throw new Error(
                         "This coupon is no longer active."
@@ -1170,11 +1231,25 @@ async function saveOrder(
                     );
                 }
 
+                const currentMinimumOrder = Number(currentCoupon.minimumOrder || 0);
+                if (!Number.isFinite(currentMinimumOrder) || currentMinimumOrder < 0 || Number(orderData.pricing.subtotal || 0) < currentMinimumOrder) {
+                    throw new Error("The minimum order for this coupon has changed. Please review the coupon.");
+                }
+
                 const usageLimit =
                     Number(currentCoupon.usageLimit || 0);
 
                 const usageCount =
                     Number(currentCoupon.usageCount || 0);
+
+                if (
+                    !Number.isFinite(usageLimit) ||
+                    usageLimit < 0 ||
+                    !Number.isFinite(usageCount) ||
+                    usageCount < 0
+                ) {
+                    throw new Error("This coupon has invalid usage settings. Please contact the shop.");
+                }
 
                 if (
                     usageLimit > 0 &&
@@ -1183,6 +1258,11 @@ async function saveOrder(
                     throw new Error(
                         "Sorry, this coupon has reached its usage limit."
                     );
+                }
+
+                const currentDiscount = calculateDiscountForSubtotal(currentCoupon, Number(orderData.pricing.subtotal || 0));
+                if (!Number.isFinite(currentDiscount) || currentDiscount <= 0 || Math.abs(currentDiscount - Number(orderData.pricing.discount || 0)) > 0.01) {
+                    throw new Error("The coupon discount has changed. Please apply the coupon again.");
                 }
 
                 transaction.update(

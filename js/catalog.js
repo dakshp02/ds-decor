@@ -30,7 +30,10 @@ export async function getAvailableProducts() {
       productId: documentSnapshot.id,
       ...documentSnapshot.data(),
     }))
-    .filter((product) => product.available !== false);
+    .filter((product) => {
+      const price = Number(product.price);
+      return product.available !== false && Number.isFinite(price) && price >= 0;
+    });
 }
 
 export function createProductCard(product) {
