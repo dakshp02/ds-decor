@@ -158,3 +158,40 @@ a, button { touch-action: manipulation; }
   .nav-cart-link { padding: 9px 12px; }
   .webora-credit-card { max-width: 100%; }
 }
+
+
+/* Webora profile card on the About page */
+.webora-profile-photo {
+  align-items: center;
+  aspect-ratio: 4 / 3;
+  background: linear-gradient(135deg, #f8dce7, #f1e8ed);
+  color: #8a5369;
+  display: flex;
+  justify-content: center;
+  margin: -18px -20px 16px;
+  overflow: hidden;
+  position: relative;
+  width: calc(100% + 40px);
+}
+.webora-profile-photo span {
+  border: 1px dashed #c77b9a;
+  border-radius: 10px;
+  font-size: .8rem;
+  font-weight: 600;
+  padding: 10px 14px;
+}
+.webora-contact-details {
+  display: grid;
+  gap: 7px;
+  margin-top: 12px;
+}
+.webora-contact-details a {
+  color: var(--color-muted);
+  font-size: .78rem;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+.webora-contact-details a:hover {
+  color: var(--color-pink);
+  text-decoration: underline;
+}
