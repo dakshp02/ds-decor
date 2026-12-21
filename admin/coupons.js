@@ -1,14 +1,4 @@
-import {
-    collection,
-    getDocs,
-    addDoc,
-    updateDoc,
-    deleteDoc,
-    doc,
-    serverTimestamp
-} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
-
-import { db } from "../js/firebase.js";
+import { adminApi } from "./api.js";
 
 import {
     observeAdmin,
@@ -155,25 +145,8 @@ async function loadCoupons() {
         `;
 
 
-        const snapshot =
-            await getDocs(
-                collection(
-                    db,
-                    "coupons"
-                )
-            );
-
-
-        coupons =
-            snapshot.docs.map(
-                (couponDoc) => ({
-
-                    id: couponDoc.id,
-
-                    ...couponDoc.data()
-
-                })
-            );
+        const result = await adminApi("/.netlify/functions/admin-coupons");
+        coupons = result.coupons || [];
 
 
         sortCoupons();
@@ -1237,40 +1210,9 @@ couponForm.addEventListener(
 
 
             if (editingCouponId) {
-
-                await updateDoc(
-
-                    doc(
-                        db,
-                        "coupons",
-                        editingCouponId
-                    ),
-
-                    couponData
-
-                );
-
+                await adminApi("/.netlify/functions/admin-coupons?id=" + encodeURIComponent(editingCouponId), { method: "PUT", body: couponData });
             } else {
-
-                couponData.usageCount =
-                    0;
-
-
-                couponData.createdAt =
-                    serverTimestamp();
-
-
-                await addDoc(
-
-                    collection(
-                        db,
-                        "coupons"
-                    ),
-
-                    couponData
-
-                );
-
+                await adminApi("/.netlify/functions/admin-coupons", { method: "POST", body: couponData });
             }
 
 
@@ -1366,15 +1308,7 @@ couponsTableBody.addEventListener(
                 true;
 
 
-            await deleteDoc(
-
-                doc(
-                    db,
-                    "coupons",
-                    couponId
-                )
-
-            );
+            await adminApi("/.netlify/functions/admin-coupons?id=" + encodeURIComponent(couponId), { method: "DELETE" });
 
 
             await loadCoupons();
