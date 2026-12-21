@@ -72,8 +72,15 @@ function renderProductDetail(product) {
     product.image || "https://placehold.co/1000x900/f8f8f8/e91e63?text=DS+Decor"
   );
   const availabilityText = product.available === false ? "Currently unavailable" : "Available";
-  const availabilityClass = product.available === false ? "badge-muted" : "badge-success";
+  const isAvailable = product.available !== false;
+  const availabilityClass = isAvailable ? "badge-success" : "badge-muted";
   const productId = encodeURIComponent(product.productId);
+  const addButtonMarkup = isAvailable
+    ? '<button class="btn btn-outline" id="addDetailToCart" type="button">Add to Cart</button>'
+    : '<button class="btn btn-outline" type="button" disabled>Currently Unavailable</button>';
+  const buyButtonMarkup = isAvailable
+    ? `<a class="btn btn-primary" href="checkout.html?id=${productId}">Buy Now</a>`
+    : "";
 
   document.title = `${product.name || "Product"} | D's Decoart`;
 
@@ -96,13 +103,13 @@ function renderProductDetail(product) {
           <span class="status-badge ${availabilityClass}">${availabilityText}</span>
         </div>
         <div class="detail-actions">
-          <button class="btn btn-outline" id="addDetailToCart" type="button">Add to Cart</button>
-          <a class="btn btn-primary" href="checkout.html?id=${productId}">Buy Now</a>
+          ${addButtonMarkup}
+          ${buyButtonMarkup}
           <a class="btn btn-outline" href="products.html">Back to Products</a>
         </div>
         <div class="detail-note">
           <strong>Need customization?</strong>
-          <p>Product notes, custom names, photos, and message fields will be handled during checkout in the next milestone.</p>
+          <p>Contact the shop to discuss available customization options for this item.</p>
         </div>
       </div>
     </article>
