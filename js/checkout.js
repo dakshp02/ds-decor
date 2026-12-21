@@ -171,20 +171,20 @@ async function getProduct(
 
 
     if (!snapshot.exists()) {
-
         return null;
-
     }
 
-
-    return {
-
-        productId:
-            snapshot.id,
-
+    const product = {
+        productId: snapshot.id,
         ...snapshot.data()
-
     };
+    const price = Number(product.price);
+
+    if (!Number.isFinite(price) || price < 0) {
+        return null;
+    }
+
+    return { ...product, price };
 
 }
 
