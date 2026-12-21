@@ -182,24 +182,6 @@ async function loadOrders(){
         );
 
 
-        console.log(
-
-            "Manage Orders - Firestore documents:",
-
-            orders
-
-        );
-
-
-        console.log(
-
-            "Manage Orders - Total:",
-
-            orders.length
-
-        );
-
-
         filterOrders();
 
 
