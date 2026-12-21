@@ -320,9 +320,7 @@ function renderOrders(ordersList){
 
             <td>
 
-                <span class="status-badge status-${(
-                    order.orderStatus || "Pending"
-                ).toLowerCase()}">
+                <span class="status-badge status-${(["Pending", "Confirmed", "Shipped", "Delivered", "Cancelled"].includes(order.orderStatus) ? order.orderStatus : "Pending").toLowerCase()}">
 
                     ${escapeHtml(order.orderStatus || "Pending")}
 
@@ -683,7 +681,7 @@ function openOrderModal(orderId) {
 
             <label>Price</label>
 
-            <span>₹${Number(order.product?.price || 0).toLocaleString("en-IN")}</span>
+            <span>₹${getOrderProducts(order).reduce((sum, item) => sum + (Number(item.price) || 0) * (Number(item.quantity) || 1), 0).toLocaleString("en-IN")}</span>
 
         </div>
 
@@ -785,7 +783,10 @@ sendBillWhatsAppButton.addEventListener("click", () => {
     const delivery = Number(selectedOrder.pricing.delivery);
     const finalTotal = Number(selectedOrder.pricing.total);
     const customerName = selectedOrder.customer?.name || selectedOrder.customerName || "Customer";
-    const productName = selectedOrder.product?.name || "Your order";
+    const productLines = getOrderProducts(selectedOrder).map(item =>
+        `• ${item.name || "Product"} × ${Number(item.quantity || 1)} — ${formatCurrency(Number(item.price || 0) * Number(item.quantity || 1))}`
+    );
+    const productName = productLines.length ? productLines.join("\n") : (selectedOrder.product?.name || "Your order");
     const orderNumber = selectedOrder.orderId || selectedOrder.id;
 
     const message = [
@@ -795,7 +796,7 @@ sendBillWhatsAppButton.addEventListener("click", () => {
         "Thank you for placing your order with D's Decoart!",
         "",
         `Order ID: ${orderNumber}`,
-        `Product: ${productName}`,
+        `Products:\n${productName}`,
         "",
         "*BILL SUMMARY*",
         `Product subtotal: ${formatCurrency(subtotal)}`,
