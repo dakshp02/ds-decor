@@ -29,12 +29,12 @@ table?.addEventListener("click",async e=>{
 form?.addEventListener("submit",async e=>{
  e.preventDefault();const name=nameInput.value.trim(),category=categoryInput.value.trim(),price=Number(priceInput.value);
  if(!name||!category||!Number.isFinite(price)||price<0){alert("Enter a valid name, category and price.");return}
- const old=products.find(p=>p.id===editingId);saveButton.disabled=true;saveButton.textContent=editingId?"Updating...":"Saving...";
+ const wasEditing=Boolean(editingId);const old=products.find(p=>p.id===editingId);saveButton.disabled=true;saveButton.textContent=editingId?"Updating...":"Saving...";
  try{let image=old?.image||"";let uploadedPath=null;if(selectedImage){const uploaded=await uploadAdminImage(selectedImage,"products");image=uploaded.url;uploadedPath=uploaded.path}
  const data={name,category,price,featured:featuredInput.value==="true",description:descriptionInput.value.trim(),image};
  await adminApi("/.netlify/functions/admin-products"+(editingId?"?id="+encodeURIComponent(editingId):""),{method:editingId?"PUT":"POST",body:data});
  if(uploadedPath&&old?.image){const oldPath=storagePath(old.image);if(oldPath)try{await deleteAdminImage(oldPath)}catch(err){console.warn("Old image cleanup failed",err)}}
- close();reset();await loadProducts();alert(editingId?"Product updated.":"Product added.");
+ close();reset();await loadProducts();alert(wasEditing?"Product updated.":"Product added.");
  }catch(err){console.error(err);alert(err.message||"Unable to save product.")}finally{saveButton.disabled=false;saveButton.textContent=editingId?"Update Product":"Save Product"}
 });
 console.log("D's Decoart secure product admin loaded.");
