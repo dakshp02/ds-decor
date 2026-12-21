@@ -982,10 +982,7 @@ async function submitOrder(
             "Pending",
 
         paymentStatus:
-            "Pending",
-
-        createdAt:
-            serverTimestamp()
+            "Pending"
 
     };
 
