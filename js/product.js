@@ -56,10 +56,17 @@ async function getProductById(productId) {
     return null;
   }
 
-  return {
+  const product = {
     productId: productSnapshot.id,
     ...productSnapshot.data(),
   };
+  const price = Number(product.price);
+
+  if (!Number.isFinite(price) || price < 0) {
+    return null;
+  }
+
+  return { ...product, price };
 }
 
 function renderProductDetail(product) {
