@@ -88,10 +88,20 @@ async function initializeCheckout() {
             const cartProducts = await Promise.all(savedCart.map(async (item) => {
                 const product = await getProduct(item.productId);
                 if (!product || product.available === false) return null;
-                return { ...product, quantity: Math.max(1, Number(item.quantity) || 1) };
+                const quantity = Number(item.quantity);
+                if (!Number.isInteger(quantity) || quantity < 1 || quantity > 99) return null;
+                return { ...product, quantity };
             }));
 
-            currentProducts = cartProducts.filter(Boolean);
+            if (cartProducts.some((product) => !product)) {
+                renderEmptyState(
+                    "Cart needs review.",
+                    "One or more items are unavailable or have invalid cart details. Return to your cart, remove or update those items, and try again."
+                );
+                return;
+            }
+
+            currentProducts = cartProducts;
             if (!currentProducts.length) {
                 renderEmptyState("Products unavailable.", "The items in your cart are no longer available.");
                 return;
@@ -539,6 +549,26 @@ function validateCoupon(
     }
 
 
+    const discountValue = Number(coupon.discountValue);
+    const minimumOrderValue = Number(coupon.minimumOrder || 0);
+    const maximumDiscountValue = Number(coupon.maximumDiscount || 0);
+
+    if (
+        !["percentage", "fixed"].includes(coupon.discountType) ||
+        !Number.isFinite(discountValue) ||
+        discountValue <= 0 ||
+        (coupon.discountType === "percentage" && discountValue > 100) ||
+        !Number.isFinite(minimumOrderValue) ||
+        minimumOrderValue < 0 ||
+        !Number.isFinite(maximumDiscountValue) ||
+        maximumDiscountValue < 0
+    ) {
+        return {
+            valid: false,
+            message: "This coupon has invalid discount settings. Please contact the shop."
+        };
+    }
+
     const usageLimit =
         Number(
             coupon.usageLimit || 0
@@ -608,6 +638,10 @@ function validateCoupon(
 function calculateDiscount(
     coupon
 ) {
+    return calculateDiscountForSubtotal(coupon, subtotal);
+}
+
+function calculateDiscountForSubtotal(coupon, orderSubtotal) {
 
     const value =
         Number(
@@ -624,7 +658,7 @@ function calculateDiscount(
     ) {
 
         discount =
-            subtotal *
+            orderSubtotal *
             (value / 100);
 
 
@@ -660,7 +694,7 @@ function calculateDiscount(
             0,
             discount
         ),
-        subtotal
+        orderSubtotal
     );
 
 }
@@ -1146,6 +1180,10 @@ async function saveOrder(
                 const today =
                     getTodayDate();
 
+                if (String(currentCoupon.code || "").trim().toUpperCase() !== String(orderData.coupon.code || "").trim().toUpperCase()) {
+                    throw new Error("This coupon has changed. Please apply it again.");
+                }
+
                 if (currentCoupon.active === false) {
                     throw new Error(
                         "This coupon is no longer active."
@@ -1183,6 +1221,11 @@ async function saveOrder(
                     throw new Error(
                         "Sorry, this coupon has reached its usage limit."
                     );
+                }
+
+                const currentDiscount = calculateDiscountForSubtotal(currentCoupon, Number(orderData.pricing.subtotal || 0));
+                if (!Number.isFinite(currentDiscount) || currentDiscount <= 0 || Math.abs(currentDiscount - Number(orderData.pricing.discount || 0)) > 0.01) {
+                    throw new Error("The coupon discount has changed. Please apply the coupon again.");
                 }
 
                 transaction.update(
