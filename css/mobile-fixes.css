@@ -60,3 +60,101 @@ a, button { touch-action: manipulation; }
   }
   .navbar:not(:has(.nav-toggle)) .nav-links li { list-style: none; }
 }
+
+
+/* Navigation utility and Webora attribution */
+.nav-utility {
+  align-items: center;
+  display: flex;
+  flex: 0 0 auto;
+  gap: 12px;
+}
+.powered-by {
+  color: var(--color-muted, #6f6f6f);
+  font-size: .68rem;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.powered-by strong {
+  color: var(--color-pink, #e91e63);
+  font-weight: 800;
+}
+.webora-credit-card {
+  width: 100%;
+  max-width: 300px;
+  margin-top: 18px;
+  padding: 18px 20px;
+  border: 1px solid var(--color-border);
+  border-radius: 18px;
+  background: #fff7fa;
+  text-align: center;
+}
+.webora-credit-label {
+  margin: 0 0 8px;
+  color: var(--color-muted);
+  font-size: .65rem;
+  font-weight: 800;
+  letter-spacing: .08em;
+}
+.webora-credit-card h3 {
+  margin: 0 0 3px;
+  font-size: 1.15rem;
+}
+.webora-company {
+  margin: 0;
+  color: var(--color-pink);
+  font-size: .95rem;
+  font-weight: 800;
+}
+@media (max-width: 768px) {
+  .navbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px 10px;
+    min-height: 0;
+    padding: 10px 14px;
+  }
+  .navbar > .brand {
+    grid-column: 1;
+    grid-row: 1;
+    min-width: 0;
+  }
+  .nav-utility {
+    grid-column: 2;
+    grid-row: 1;
+    gap: 8px;
+  }
+  .nav-cart-link {
+    white-space: nowrap;
+    flex: 0 0 auto;
+  }
+  .powered-by {
+    max-width: 70px;
+    white-space: normal;
+    text-align: left;
+  }
+  .navbar .nav-links {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    gap: 18px;
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    padding: 8px 2px 5px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    white-space: nowrap;
+    scrollbar-width: none;
+  }
+  .navbar .nav-links::-webkit-scrollbar { display: none; }
+  .navbar .nav-links li { flex: 0 0 auto; }
+}
+@media (max-width: 380px) {
+  .nav-utility { gap: 6px; }
+  .powered-by { font-size: .6rem; max-width: 58px; }
+  .nav-cart-link { padding: 9px 12px; }
+  .webora-credit-card { max-width: 100%; }
+}
