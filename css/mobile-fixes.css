@@ -47,7 +47,7 @@ a, button { touch-action: manipulation; }
 }
 /* Legacy pages (About, Contact, Checkout) have no hamburger control.
    Keep their navigation visible and wrapping instead of hiding it on phones. */
-@media (max-width: 720px) {
+@media (max-width: 768px) {
   .navbar:not(:has(.nav-toggle)) .nav-links {
     display: flex;
     position: static;
