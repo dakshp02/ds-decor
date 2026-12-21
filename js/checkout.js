@@ -1,12 +1,4 @@
-import {
-    doc,
-    getDoc,
-    collection,
-    getDocs,
-    runTransaction,
-    serverTimestamp
-} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
-
+import { doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 import { db } from "./firebase.js";
 
 
@@ -1091,171 +1083,38 @@ async function validateOrderProducts(transaction, orderData) {
                 SAVE ORDER
 ===================================================== */
 
-async function saveOrder(
-    orderData,
-    whatsappWindow
-) {
+async function saveOrder(orderData, whatsappWindow) {
+    const response = await fetch("/.netlify/functions/checkout-create-order", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            customer: orderData.customer,
+            address: orderData.address,
+            notes: orderData.notes,
+            deliveryDate: orderData.deliveryDate,
+            products: (orderData.products || []).map(item => ({
+                id: item.id,
+                quantity: item.quantity
+            })),
+            couponCode: orderData.coupon?.code || ""
+        })
+    });
 
-    const orderId =
-        `DS-${Date.now()}`;
-
-
-    orderData.orderId =
-        orderId;
-
-
-    const orderRef =
-        doc(
-            collection(
-                db,
-                "orders"
-            )
-        );
-
-    if (orderData.coupon) {
-
-        const couponRef =
-            doc(
-                db,
-                "coupons",
-                orderData.coupon.id
-            );
-
-        await runTransaction(
-            db,
-            async (transaction) => {
-
-                const couponSnapshot =
-                    await transaction.get(
-                        couponRef
-                    );
-
-                if (!couponSnapshot.exists()) {
-                    throw new Error(
-                        "This coupon no longer exists. Please remove it and try again."
-                    );
-                }
-
-                const currentCoupon =
-                    couponSnapshot.data();
-
-                // Recheck every product inside the same transaction as the order.
-                // This prevents an order being saved with a stale price or unavailable item.
-                await validateOrderProducts(transaction, orderData);
-
-                const today =
-                    getTodayDate();
-
-                if (currentCoupon.active === false) {
-                    throw new Error(
-                        "This coupon is no longer active."
-                    );
-                }
-
-                if (
-                    currentCoupon.startDate &&
-                    today < currentCoupon.startDate
-                ) {
-                    throw new Error(
-                        "This coupon is not active yet."
-                    );
-                }
-
-                if (
-                    currentCoupon.expiryDate &&
-                    today > currentCoupon.expiryDate
-                ) {
-                    throw new Error(
-                        "This coupon has expired."
-                    );
-                }
-
-                const usageLimit =
-                    Number(currentCoupon.usageLimit || 0);
-
-                const usageCount =
-                    Number(currentCoupon.usageCount || 0);
-
-                if (
-                    usageLimit > 0 &&
-                    usageCount >= usageLimit
-                ) {
-                    throw new Error(
-                        "Sorry, this coupon has reached its usage limit."
-                    );
-                }
-
-                transaction.update(
-                    couponRef,
-                    {
-                        usageCount: usageCount + 1
-                    }
-                );
-
-                transaction.set(
-                    orderRef,
-                    orderData
-                );
-
-            }
-        );
-
-    } else {
-
-        await runTransaction(
-            db,
-            async (transaction) => {
-                await validateOrderProducts(transaction, orderData);
-
-                transaction.set(
-                    orderRef,
-                    orderData
-                );
-            }
-        );
-
+    let result;
+    try { result = await response.json(); }
+    catch { throw new Error("The order service returned an invalid response."); }
+    if (!response.ok || !result.success || !result.order) {
+        throw new Error(result.error || "Unable to place your order.");
     }
 
-
-    // Clear the saved cart only after Firestore confirms the order was saved.
-    // This also covers the WhatsApp popup-blocked fallback below.
+    const savedOrder = result.order;
     localStorage.removeItem("dsDecoartCart");
-
-    const whatsappMessage =
-        buildWhatsAppOrderMessage(orderData);
-
-    const whatsappUrl =
-        `https://wa.me/919309454344?text=${encodeURIComponent(
-            whatsappMessage
-        )}`;
-
-
-    if (whatsappWindow && !whatsappWindow.closed) {
-
-        whatsappWindow.location.href =
-            whatsappUrl;
-
-    } else {
-
-        // Fallback if the browser blocks the new tab.
-        window.location.href =
-            whatsappUrl;
-
-        return;
-
-    }
-
-
+    const whatsappUrl = `https://wa.me/919309454344?text=${encodeURIComponent(buildWhatsAppOrderMessage(savedOrder))}`;
+    if (whatsappWindow && !whatsappWindow.closed) whatsappWindow.location.href = whatsappUrl;
+    else { window.location.href = whatsappUrl; return; }
     checkoutForm.reset();
-
-
-    window.location.href =
-        `success.html?order=${encodeURIComponent(
-            orderId
-        )}`;
-
+    window.location.href = `success.html?order=${encodeURIComponent(savedOrder.orderId)}`;
 }
-
 
 /* =====================================================
                 WHATSAPP ORDER MESSAGE
