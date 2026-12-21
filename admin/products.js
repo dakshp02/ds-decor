@@ -281,15 +281,15 @@ function renderProducts(productsList){
                 </td>
 
                 <td>
-                    ${product.name}
+                    ${escapeHtml(product.name || "")}
                 </td>
 
                 <td>
-                    ${product.category}
+                    ${escapeHtml(product.category || "")}
                 </td>
 
                 <td>
-                    ₹${Number(product.price).toLocaleString("en-IN")}
+                    ₹${(Number.isFinite(Number(product.price)) ? Number(product.price).toLocaleString("en-IN") : "—")}
                 </td>
 
                 <td>
@@ -335,7 +335,7 @@ function renderProducts(productsList){
 
     <button
         class="delete-btn"
-        data-id="${product.id}"
+        data-id="${escapeHtml(product.id)}"
         type="button"
         aria-label="Delete product">
 
