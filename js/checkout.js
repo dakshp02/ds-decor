@@ -580,6 +580,17 @@ function validateCoupon(
             coupon.usageCount || 0
         );
 
+    if (
+        !Number.isFinite(usageLimit) ||
+        usageLimit < 0 ||
+        !Number.isFinite(usageCount) ||
+        usageCount < 0
+    ) {
+        return {
+            valid: false,
+            message: "This coupon has invalid usage settings. Please contact the shop."
+        };
+    }
 
     if (
         usageLimit > 0 &&
@@ -870,6 +881,12 @@ async function submitOrder(
             .querySelector("#deliveryDate")
             .value;
 
+    if (deliveryDate && deliveryDate < getTodayDate()) {
+        alert("Please choose today or a future delivery date.");
+        document.querySelector("#deliveryDate").focus();
+        return;
+    }
+
 
     /* =====================================================
                     VALIDATE CUSTOMER
@@ -1116,6 +1133,7 @@ async function validateOrderProducts(transaction, orderData) {
 
         if (
             !Number.isFinite(latestPrice) ||
+            latestPrice < 0 ||
             latestPrice !== Number(orderedProduct.price)
         ) {
             throw new Error(
