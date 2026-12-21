@@ -1,0 +1,47 @@
+/* Cross-page responsive and accessibility safeguards */
+* { box-sizing: border-box; }
+html { width: 100%; overflow-x: clip; }
+body { width: 100%; min-width: 320px; overflow-x: clip; }
+img, iframe, video { max-width: 100%; }
+img { height: auto; }
+button, input, select, textarea { max-width: 100%; font: inherit; }
+a, button { touch-action: manipulation; }
+:focus-visible { outline: 3px solid #9b2854; outline-offset: 3px; }
+.site-header { position: relative; z-index: 50; }
+.navbar { min-width: 0; }
+.nav-links a { overflow-wrap: anywhere; }
+.product-grid, .category-grid, .benefit-grid, .footer-grid, .contact-card-grid,
+.contact-layout, .checkout-layout, .about-story, .customer-promise { min-width: 0; }
+.product-card, .contact-card, .contact-form-box, .contact-side, .order-summary { min-width: 0; }
+.product-card img, .owner-image img { display: block; max-width: 100%; }
+.contact-form input, .contact-form select, .contact-form textarea,
+.checkout-form input, .checkout-form select, .checkout-form textarea { width: 100%; min-width: 0; }
+.map-box iframe, .map-box > iframe { display: block; width: 100%; max-width: 100%; border: 0; }
+@media (max-width: 768px) {
+  .navbar { flex-wrap: wrap; gap: 10px; }
+  .nav-links:not(.is-open) { max-width: 100%; }
+  .hero h1, .page-hero h1, .contact-hero h1, .about-hero h1 { font-size: clamp(2rem, 8vw, 2.8rem); overflow-wrap: anywhere; }
+  .section { padding-left: clamp(16px, 4vw, 24px); padding-right: clamp(16px, 4vw, 24px); }
+  .contact-card-grid, .contact-layout, .checkout-layout { grid-template-columns: minmax(0, 1fr); }
+  .contact-form-box, .contact-side, .checkout-form-box, .order-summary { width: 100%; padding: 22px 18px; }
+  .contact-form .form-row, .checkout-form .form-row { grid-template-columns: minmax(0, 1fr); }
+  .business-hours li { gap: 8px; flex-wrap: wrap; }
+  .cart-item { flex-wrap: wrap; }
+  .cart-item-controls { max-width: 100%; flex-wrap: wrap; }
+  .checkout-item { flex-wrap: wrap; }
+  .summary-row { gap: 10px; flex-wrap: wrap; }
+  .summary-row > :last-child { overflow-wrap: anywhere; }
+  .coupon-box { flex-wrap: wrap; }
+  .coupon-box input { min-width: 0; flex: 1 1 160px; }
+  .footer-grid { grid-template-columns: minmax(0, 1fr); }
+  .footer-grid > * { min-width: 0; overflow-wrap: anywhere; }
+  .map-box { width: 100%; overflow: hidden; }
+  .map-box iframe { min-height: 280px; }
+  .btn, button { min-height: 44px; }
+}
+@media (max-width: 380px) {
+  .navbar { padding-left: 12px; padding-right: 12px; }
+  .brand { font-size: .95rem; }
+  .section { padding-left: 14px; padding-right: 14px; }
+  .contact-form-box, .contact-side, .checkout-form-box, .order-summary { padding: 18px 14px; }
+}
