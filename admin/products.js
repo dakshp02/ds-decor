@@ -716,6 +716,8 @@ productForm.addEventListener(
             return;
         }
 
+        let uploadedImagePath = null;
+
         try{
 
             saveProductButton.disabled = true;
@@ -788,6 +790,7 @@ productForm.addEventListener(
                 if(uploadError){
                     throw uploadError;
                 }
+                uploadedImagePath = filePath;
 
                 const {
                     data: publicUrlData
@@ -869,6 +872,8 @@ productForm.addEventListener(
 
             }
 
+            uploadedImagePath = null;
+
             if (selectedImage && editMode && currentProduct.image) {
                 const oldImagePath = getStoragePathFromUrl(currentProduct.image);
                 if (oldImagePath) {
@@ -910,6 +915,15 @@ productForm.addEventListener(
         }
 
         catch(error){
+
+            if (uploadedImagePath) {
+                const { error: cleanupError } = await supabase.storage
+                    .from("products")
+                    .remove([uploadedImagePath]);
+                if (cleanupError) {
+                    console.warn("Failed to clean up unused product image:", cleanupError);
+                }
+            }
 
             console.error(
                 "Error saving product:",
