@@ -1243,6 +1243,15 @@ async function saveOrder(
                     Number(currentCoupon.usageCount || 0);
 
                 if (
+                    !Number.isFinite(usageLimit) ||
+                    usageLimit < 0 ||
+                    !Number.isFinite(usageCount) ||
+                    usageCount < 0
+                ) {
+                    throw new Error("This coupon has invalid usage settings. Please contact the shop.");
+                }
+
+                if (
                     usageLimit > 0 &&
                     usageCount >= usageLimit
                 ) {
