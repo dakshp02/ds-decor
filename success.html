@@ -42,6 +42,14 @@
       const orderId = params.get("order");
       document.querySelector("#orderId").textContent =
         orderId || "Not available";
+
+      if (!orderId) {
+        document.querySelector(".placeholder-page h1").textContent = "No order reference found";
+        document.querySelector(".placeholder-page p").textContent =
+          "This page does not confirm an order. Please return to checkout and submit your order request.";
+        document.querySelector(".placeholder-page p:nth-of-type(2)").textContent =
+          "After a successful checkout, you will receive an order reference and WhatsApp will open with a prepared message for the shop.";
+      }
     </script>
   </body>
 </html>
