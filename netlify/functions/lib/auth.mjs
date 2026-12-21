@@ -1,6 +1,7 @@
 import { getAdminAuth } from "./firebase-admin.mjs";
 import {
   forbiddenResponse,
+  jsonResponse,
   unauthorizedResponse
 } from "./responses.mjs";
 
