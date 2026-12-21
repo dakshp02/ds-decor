@@ -154,30 +154,8 @@ async function loadOrders(){
         emptyState.classList.add("hidden");
 
 
-        const snapshot = await getDocs(
-
-            collection(
-
-                db,
-
-                "orders"
-
-            )
-
-        );
-
-
-        orders = snapshot.docs.map(
-
-            (document) => ({
-
-                id: document.id,
-
-                ...document.data()
-
-            })
-
-        );
+        const result = await adminApi("/.netlify/functions/admin-orders");
+        orders = result.orders || [];
 
 
         console.log(
@@ -656,11 +634,7 @@ saveBillButton.addEventListener("click", async () => {
     saveBillButton.textContent = "Saving...";
 
     try {
-        await updateDoc(doc(db, "orders", selectedOrderId), {
-            "pricing.delivery": deliveryCharge,
-            "pricing.total": finalTotal,
-            deliveryChargeStatus: "Confirmed"
-        });
+        await adminApi("/.netlify/functions/admin-orders?id=" + encodeURIComponent(selectedOrderId), { method: "PUT", body: { deliveryCharge } });
 
         selectedOrder.pricing = {
             ...(selectedOrder.pricing || {}),
@@ -757,25 +731,7 @@ updateOrderButton.addEventListener(
 
         try {
 
-            await updateDoc(
-
-                doc(
-
-                    db,
-
-                    "orders",
-
-                    selectedOrderId
-
-                ),
-
-                {
-
-                    orderStatus: updateStatus.value
-
-                }
-
-            );
+            await adminApi("/.netlify/functions/admin-orders?id=" + encodeURIComponent(selectedOrderId), { method: "PUT", body: { orderStatus: updateStatus.value } });
 
             const order = orders.find(
 
@@ -851,19 +807,7 @@ deleteOrderButton.addEventListener(
 
         try {
 
-            await deleteDoc(
-
-                doc(
-
-                    db,
-
-                    "orders",
-
-                    selectedOrderId
-
-                )
-
-            );
+            await adminApi("/.netlify/functions/admin-orders?id=" + encodeURIComponent(selectedOrderId), { method: "DELETE" });
 
             orders = orders.filter(
 
