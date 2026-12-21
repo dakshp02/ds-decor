@@ -921,7 +921,7 @@
                 "Message: " + (formData.get("message") || "Not provided")
             ].join("\n");
             const whatsappUrl = "https://wa.me/919309454344?text=" + encodeURIComponent(message);
-            window.open(whatsappUrl, "_blank", "noopener,noreferrer");
+            window.location.href = whatsappUrl;
         });
 </script>
 </body>
