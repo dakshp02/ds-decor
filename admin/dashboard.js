@@ -49,14 +49,17 @@ initialize();
                 INITIALIZER
 ===================================================== */
 
-async function initialize(){
-
-    protectDashboard();
-
+async function initialize() {
     registerEventListeners();
 
-    await loadDashboardStats();
+    observeAdmin(async (user) => {
+        if (!user) {
+            window.location.replace("login.html");
+            return;
+        }
 
+        await loadDashboardStats();
+    });
 }
 
 /* =====================================================
@@ -75,32 +78,6 @@ function registerEventListeners(){
 
 }
 
-
-/* =====================================================
-                AUTH PROTECTION
-===================================================== */
-
-function protectDashboard(){
-
-    observeAdmin(
-
-        (user)=>{
-
-            if(!user){
-
-                window.location.replace(
-
-                    "login.html"
-
-                );
-
-            }
-
-        }
-
-    );
-
-}
 
 
 /* =====================================================
@@ -210,9 +187,11 @@ async function loadDashboardStats(){
     }
 
     catch(error){
-
-        console.error(error);
-
+        console.error("Unable to load dashboard statistics:", error);
+        totalOrdersElement.textContent = "—";
+        pendingOrdersElement.textContent = "—";
+        completedOrdersElement.textContent = "—";
+        revenueElement.textContent = "Unavailable";
     }
 
 }
