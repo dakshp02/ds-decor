@@ -6,7 +6,8 @@ import {
 } from "./responses.mjs";
 
 /**
- * Verifies a Firebase ID token and restricts access to the configured admin UID.
+ * Verifies a Firebase ID token and restricts access to explicitly configured admin UIDs.
+ * ADMIN_UID accepts one UID or a comma-separated list of UIDs.
  * Never trust a UID, email, role, or admin flag supplied in the request body.
  */
 export async function requireAdmin(event) {
@@ -19,8 +20,12 @@ export async function requireAdmin(event) {
     return { response: unauthorizedResponse() };
   }
 
-  const expectedUid = process.env.ADMIN_UID;
-  if (!expectedUid) {
+  const allowedUids = (process.env.ADMIN_UID || "")
+    .split(",")
+    .map((uid) => uid.trim())
+    .filter(Boolean);
+
+  if (!allowedUids.length) {
     console.error("ADMIN_UID is not configured.");
     return { response: jsonResponse(500, { error: "Server configuration error." }) };
   }
@@ -28,7 +33,7 @@ export async function requireAdmin(event) {
   try {
     const decodedToken = await getAdminAuth().verifyIdToken(match[1], true);
 
-    if (decodedToken.uid !== expectedUid) {
+    if (!allowedUids.includes(decodedToken.uid)) {
       return { response: forbiddenResponse() };
     }
 
