@@ -266,8 +266,20 @@ function getOrderDisplayAmount(order) {
 }
 
 /* =====================================================
-                    RENDER ORDERS
+                    SAFE DISPLAY HELPERS
 ===================================================== */
+
+function escapeHtml(value = "") {
+    return String(value).replace(/[&<>"']/g, character => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    })[character]);
+}
+
+function getOrderProducts(order) {
+    if (Array.isArray(order.products) && order.products.length) return order.products;
+    if (order.product && typeof order.product === "object") return [order.product];
+    return [];
+}
 
 function renderOrders(ordersList){
 
@@ -291,15 +303,15 @@ function renderOrders(ordersList){
         row.innerHTML = `
 
             <td>
-                ${order.orderId || order.id}
+                ${escapeHtml(order.orderId || order.id)}
             </td>
 
             <td>
-                ${order.customer?.name || order.customerName || "-"}
+                ${escapeHtml(order.customer?.name || order.customerName || "-")}
             </td>
 
             <td>
-            ${order.customer?.phone || order.phone || "-"}
+            ${escapeHtml(order.customer?.phone || order.phone || "-")}
             </td>
 
             <td>
@@ -312,25 +324,25 @@ function renderOrders(ordersList){
                     order.orderStatus || "Pending"
                 ).toLowerCase()}">
 
-                    ${order.orderStatus || "Pending"}
+                    ${escapeHtml(order.orderStatus || "Pending")}
 
                 </span>
 
             </td>
 
             <td>
-                ${order.deliveryDate || "-"}
+                ${escapeHtml(order.deliveryDate || "-")}
             </td>
 
             <td>
-                ${order.orderDate || "-"}
+                ${escapeHtml(order.orderDate || "-")}
             </td>
 
             <td>
 
                 <button
                     class="manage-btn"
-                    data-id="${order.id}"
+                    data-id="${escapeHtml(order.id)}"
                 >
 
                     <i class="fa-solid fa-eye"></i>
@@ -398,26 +410,24 @@ function getOrderAddress(order) {
 
 function exportFilteredOrders() {
     const XLSX = window.XLSX;
-
     if (!XLSX) {
         alert("Excel export library could not be loaded. Check your internet connection and refresh the page.");
         return;
     }
 
     const filteredOrders = getFilteredOrders();
-
-    if (filteredOrders.length === 0) {
+    if (!filteredOrders.length) {
         alert("There are no orders to export for the current search/filter.");
         return;
     }
 
-    const rows = filteredOrders.map((order) => ({
+    const orderRows = filteredOrders.map(order => ({
         "Order ID": order.orderId || order.id || "",
         "Customer Name": order.customer?.name || order.customerName || "",
         "Phone": order.customer?.phone || order.phone || "",
         "Email": order.customer?.email || order.email || "",
-        "Product": order.product?.name || "",
-        "Product Price": Number(order.product?.price || 0),
+        "Products": getOrderProducts(order).map(item => item.name || "Unnamed product").join("; "),
+        "Product Count": getOrderProducts(order).length,
         "Subtotal": Number(order.pricing?.subtotal ?? order.product?.price ?? order.totalAmount ?? 0),
         "Discount": Number(order.pricing?.discount ?? order.coupon?.discountAmount ?? 0),
         "Delivery Charge": order.pricing?.delivery ?? "",
@@ -430,22 +440,40 @@ function exportFilteredOrders() {
         "Order Notes": order.notes || ""
     }));
 
-    const worksheet = XLSX.utils.json_to_sheet(rows);
-    worksheet["!cols"] = [
+    const itemRows = filteredOrders.flatMap(order =>
+        getOrderProducts(order).map(item => ({
+            "Order ID": order.orderId || order.id || "",
+            "Product ID": item.id || item.productId || "",
+            "Product": item.name || "",
+            "Quantity": Number(item.quantity || 1),
+            "Unit Price": Number(item.price || 0),
+            "Line Total": Number(item.price || 0) * Number(item.quantity || 1)
+        }))
+    );
+
+    const workbook = XLSX.utils.book_new();
+    const ordersSheet = XLSX.utils.json_to_sheet(orderRows);
+    ordersSheet["!cols"] = [
         { wch: 20 }, { wch: 24 }, { wch: 16 }, { wch: 28 },
-        { wch: 30 }, { wch: 14 }, { wch: 14 }, { wch: 12 },
+        { wch: 45 }, { wch: 14 }, { wch: 14 }, { wch: 12 },
         { wch: 16 }, { wch: 14 }, { wch: 18 }, { wch: 14 },
         { wch: 16 }, { wch: 22 }, { wch: 45 }, { wch: 35 }
     ];
+    XLSX.utils.book_append_sheet(workbook, ordersSheet, "Orders");
 
-    const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, "Orders");
+    if (itemRows.length) {
+        const itemsSheet = XLSX.utils.json_to_sheet(itemRows);
+        itemsSheet["!cols"] = [
+            { wch: 20 }, { wch: 24 }, { wch: 40 },
+            { wch: 12 }, { wch: 14 }, { wch: 14 }
+        ];
+        XLSX.utils.book_append_sheet(workbook, itemsSheet, "Order Items");
+    }
 
     const date = new Date().toISOString().slice(0, 10);
     const status = statusFilter.value === "All" ? "all" : statusFilter.value.toLowerCase();
     XLSX.writeFile(workbook, `ds-decoart-orders-${status}-${date}.xlsx`);
 }
-
 exportExcelButton.addEventListener("click", exportFilteredOrders);
 
 searchInput.addEventListener(
@@ -578,7 +606,7 @@ function openOrderModal(orderId) {
 
             <label>Order ID</label>
 
-            <span>${order.orderId || order.id}</span>
+            <span>${escapeHtml(order.orderId || order.id)}</span>
 
         </div>
 
@@ -586,7 +614,7 @@ function openOrderModal(orderId) {
 
             <label>Customer</label>
 
-            <span>${order.customer?.name || order.customerName || "-"}</span>
+            <span>${escapeHtml(order.customer?.name || order.customerName || "-")}</span>
 
         </div>
 
@@ -594,7 +622,7 @@ function openOrderModal(orderId) {
 
             <label>Phone</label>
 
-            <span>${order.customer?.phone || order.phone || "-"}</span>
+            <span>${escapeHtml(order.customer?.phone || order.phone || "-")}</span>
 
         </div>
 
@@ -602,7 +630,7 @@ function openOrderModal(orderId) {
 
             <label>Email</label>
 
-            <span>${order.customer?.email || order.email || "-"}</span>
+            <span>${escapeHtml(order.customer?.email || order.email || "-")}</span>
 
         </div>
 
@@ -612,22 +640,22 @@ function openOrderModal(orderId) {
 
     <span>
 
-        ${order.address?.line1 || ""}
+        ${escapeHtml(order.address?.line1 || "")}
 
-        ${order.address?.line2 ? `<br>${order.address.line2}` : ""}
+        ${order.address?.line2 ? `<br>${escapeHtml(order.address.line2)}` : ""}
 
         <br>
 
-        ${order.address?.city || ""},
+        ${escapeHtml(order.address?.city || "")},
 
-        ${order.address?.state || ""}
+        ${escapeHtml(order.address?.state || "")}
 
         -
 
-        ${order.address?.pincode || ""}
+        ${escapeHtml(order.address?.pincode || "")}
 
         ${order.address?.instructions
-            ? `<br><strong>Instructions:</strong> ${order.address.instructions}`
+            ? `<br><strong>Instructions:</strong> ${escapeHtml(order.address.instructions)}`
             : ""
         }
 
@@ -639,7 +667,7 @@ function openOrderModal(orderId) {
 
             <label>Product</label>
 
-            <span>${order.product?.name || "-"}</span>
+            <span>${escapeHtml(getOrderProducts(order).map(item => item.name || "Unnamed product").join(", ") || "-")}</span>
 
         </div>
 
@@ -647,7 +675,7 @@ function openOrderModal(orderId) {
 
             <label>Order Notes</label>
 
-            <span>${order.notes || "-"}</span>
+            <span>${escapeHtml(order.notes || "-")}</span>
 
         </div>
 
@@ -663,7 +691,7 @@ function openOrderModal(orderId) {
 
             <label>Delivery Date</label>
 
-            <span>${order.deliveryDate || "-"}</span>
+            <span>${escapeHtml(order.deliveryDate || "-")}</span>
 
         </div>
 
@@ -797,6 +825,12 @@ updateOrderButton.addEventListener(
 
             return;
 
+        }
+
+        const allowedStatuses = new Set(["Pending", "Confirmed", "Shipped", "Delivered", "Cancelled"]);
+        if (!allowedStatuses.has(updateStatus.value)) {
+            alert("Select a valid order status.");
+            return;
         }
 
         try {
